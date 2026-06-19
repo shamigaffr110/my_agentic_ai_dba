@@ -1,0 +1,16 @@
+{
+  "b8598959-5258-4d07-83c7-223153bfb723": {
+    "intent": "monitoring",
+    "sql": "SELECT r.session_id, r.blocking_session_id, r.wait_type, r.wait_time, r.status, t.text AS query_text FROM sys.dm_exec_requests r CROSS APPLY sys.dm_exec_sql_text(r.sql_handle) t WHERE r.blocking_session_id > 0",
+    "explanation": "Shows all currently blocked sessions and what is blocking them.",
+    "risk_level": "LOW",
+    "requires_approval": false,
+    "approval_message": "",
+    "expected_output": "List of blocked sessions with blocking SPIDs and query text",
+    "session_id": "b8598959-5258-4d07-83c7-223153bfb723",
+    "user_query": "show me blocking sessions",
+    "timestamp": "2026-06-19 21:10:22.096990",
+    "status": "READY",
+    "requested_by": "admin"
+  }
+}

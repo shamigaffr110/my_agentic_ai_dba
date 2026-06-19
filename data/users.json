@@ -1,0 +1,29 @@
+[
+  {
+    "username": "admin",
+    "email": "admin@aidba.local",
+    "full_name": "System Administrator",
+    "role": "admin",
+    "disabled": false,
+    "hashed_password": "pbkdf2$sha256$100000$9f09a9b4af4a8592f3fd247cf60396e4$ea7dac2469e0525a615fc21b7a8a5d12a0366c99204ebc4b1d9afcd1842a82ee",
+    "created_at": "2026-06-19 21:08:46.922134"
+  },
+  {
+    "username": "dba",
+    "email": "dba@aidba.local",
+    "full_name": "Database Administrator",
+    "role": "dba",
+    "disabled": false,
+    "hashed_password": "pbkdf2$sha256$100000$657d3d0533f21bccc2abc3214c9e9db9$b8b97a779122c26e919361c173c7bd06ec92c0292f2b11f0a8dc88a3ff6b6038",
+    "created_at": "2026-06-19 21:08:46.951685"
+  },
+  {
+    "username": "viewer",
+    "email": "viewer@aidba.local",
+    "full_name": "Read-Only Viewer",
+    "role": "viewer",
+    "disabled": false,
+    "hashed_password": "pbkdf2$sha256$100000$3598fa5bb2567d76998e1fd7fbaec13e$90722d5178803f7f6dfd676ccd8640cb641fb3b4c7d3b3731a213fd5a47de603",
+    "created_at": "2026-06-19 21:08:46.981597"
+  }
+]
