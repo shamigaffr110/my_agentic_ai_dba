@@ -1,371 +1,128 @@
 {% extends "base.html" %}
 
 {% block content %}
-
 <div class="d-flex justify-content-between align-items-center mb-4">
-
-```
-<div>
-
-    <h2 class="fw-bold mb-1">
-
-        Governance Control Center
-
-    </h2>
-
-    <p class="text-muted mb-0">
-
-        Human Approval Workflow • Risk Governance • Change Control
-
-    </p>
-
-</div>
-
-<div>
-
-    <span class="badge bg-primary fs-6">
-
-        {{ approvals|length }} Requests
-
-    </span>
-
-</div>
-```
-
-</div>
-
-<!-- ===================================================== -->
-
-<!-- GOVERNANCE KPI -->
-
-<!-- ===================================================== -->
-
-<div class="row g-3 mb-4">
-
-```
-<div class="col-lg-3 col-md-6">
-
-    <div class="card shadow-sm h-100">
-
-        <div class="card-body">
-
-            <h6 class="text-muted">
-
-                Total Requests
-
-            </h6>
-
-            <hr>
-
-            <h2 class="fw-bold">
-
-                {{ approvals|length }}
-
-            </h2>
-
-        </div>
-
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-shield-check me-2 text-warning"></i>Governance &amp; Approvals</h2>
+        <p class="text-muted mb-0">Human-in-the-Loop approval workflow &bull; Risk-classified DBA operations</p>
     </div>
-
-</div>
-
-<div class="col-lg-3 col-md-6">
-
-    <div class="card shadow-sm h-100">
-
-        <div class="card-body">
-
-            <h6 class="text-muted">
-
-                Pending
-
-            </h6>
-
-            <hr>
-
-            <h2 class="fw-bold text-warning">
-
-                {{ approvals | selectattr("status","equalto","PENDING") | list | length }}
-
-            </h2>
-
-        </div>
-
+    <div>
+        <a href="/nlp" class="btn btn-warning text-dark">
+            <i class="bi bi-robot me-1"></i>NLP Assistant
+        </a>
     </div>
-
 </div>
 
-<div class="col-lg-3 col-md-6">
-
-    <div class="card shadow-sm h-100">
-
-        <div class="card-body">
-
-            <h6 class="text-muted">
-
-                Approved
-
-            </h6>
-
-            <hr>
-
-            <h2 class="fw-bold text-success">
-
-                {{ approvals | selectattr("status","equalto","APPROVED") | list | length }}
-
-            </h2>
-
+<!-- SEARCH & FILTER -->
+<div class="search-filter-bar mb-3">
+    <form method="GET" action="/approvals" class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label small fw-semibold mb-1">Search</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="search" class="form-control" placeholder="Search by request ID, action type..." value="{{ search }}">
+            </div>
         </div>
-
-    </div>
-
-</div>
-
-<div class="col-lg-3 col-md-6">
-
-    <div class="card shadow-sm h-100">
-
-        <div class="card-body">
-
-            <h6 class="text-muted">
-
-                Rejected
-
-            </h6>
-
-            <hr>
-
-            <h2 class="fw-bold text-danger">
-
-                {{ approvals | selectattr("status","equalto","REJECTED") | list | length }}
-
-            </h2>
-
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Status</label>
+            <select name="status_filter" class="form-select">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
+                <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>Pending</option>
+                <option value="APPROVED" {% if status_filter == 'APPROVED' %}selected{% endif %}>Approved</option>
+                <option value="REJECTED" {% if status_filter == 'REJECTED' %}selected{% endif %}>Rejected</option>
+            </select>
         </div>
-
-    </div>
-
-</div>
-```
-
-</div>
-
-<!-- ===================================================== -->
-
-<!-- GOVERNANCE STATUS -->
-
-<!-- ===================================================== -->
-
-<div class="card shadow-sm mb-4">
-
-```
-<div class="card-header bg-white">
-
-    <strong>
-
-        Governance Status
-
-    </strong>
-
-</div>
-
-<div class="card-body">
-
-    <div class="row text-center">
-
-        <div class="col-md-4">
-
-            <span class="badge bg-success fs-6">
-
-                Governance Active
-
-            </span>
-
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filter</button>
+            <a href="/approvals" class="btn btn-outline-secondary"><i class="bi bi-x me-1"></i>Clear</a>
         </div>
-
-        <div class="col-md-4">
-
-            <span class="badge bg-success fs-6">
-
-                Human Approval Enabled
-
-            </span>
-
-        </div>
-
-        <div class="col-md-4">
-
-            <span class="badge bg-primary fs-6">
-
-                Change Control Active
-
-            </span>
-
-        </div>
-
-    </div>
-
-</div>
-```
-
+    </form>
 </div>
 
-<!-- ===================================================== -->
-
-<!-- APPROVAL QUEUE -->
-
-<!-- ===================================================== -->
-
-<div class="card shadow-sm">
-
-```
-<div class="card-header bg-white">
-
-    <strong>
-
-        Approval Queue
-
-    </strong>
-
-</div>
-
-<div class="card-body">
-
-    {% if approvals %}
-
-    <div class="table-responsive">
-
-        <table class="table table-hover align-middle">
-
-            <thead class="table-dark">
-
-                <tr>
-
-                    <th>Request ID</th>
-
-                    <th>Request Type</th>
-
-                    <th>Recommendation</th>
-
-                    <th>Status</th>
-
-                    <th>Action</th>
-
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                {% for approval in approvals|reverse %}
-
-                <tr>
-
-                    <td>
-
-                        {{ approval.request_id }}
-
-                    </td>
-
-                    <td>
-
-                        {{ approval.request_type }}
-
-                    </td>
-
-                    <td>
-
-                        {{ approval.recommendation }}
-
-                    </td>
-
-                    <td>
-
-                        {% if approval.status == "PENDING" %}
-
-                            <span class="badge bg-warning text-dark">
-
-                                PENDING
-
-                            </span>
-
-                        {% elif approval.status == "APPROVED" %}
-
-                            <span class="badge bg-success">
-
-                                APPROVED
-
-                            </span>
-
-                        {% elif approval.status == "REJECTED" %}
-
-                            <span class="badge bg-danger">
-
-                                REJECTED
-
-                            </span>
-
-                        {% endif %}
-
-                    </td>
-
-                    <td>
-
-                        {% if approval.status == "PENDING" %}
-
-                            <a
-                                href="/approve/{{ approval.request_id }}"
-                                class="btn btn-success btn-sm"
-                            >
-
-                                Approve
-
+{% if approvals %}
+<div class="row g-3">
+    {% for approval in approvals %}
+    <div class="col-12">
+        <div class="card {% if approval.status == 'PENDING' %}border-warning{% elif approval.status == 'APPROVED' %}border-success{% else %}border-secondary{% endif %}">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    {% if approval.status == 'PENDING' %}
+                    <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>PENDING</span>
+                    {% elif approval.status == 'APPROVED' %}
+                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>APPROVED</span>
+                    {% else %}
+                    <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>REJECTED</span>
+                    {% endif %}
+                    {% set risk = approval.risk_level | default('N/A') %}
+                    {% if risk == 'CRITICAL' %}<span class="badge risk-critical">CRITICAL</span>
+                    {% elif risk == 'HIGH' %}<span class="badge risk-high">HIGH</span>
+                    {% elif risk == 'MEDIUM' %}<span class="badge risk-medium">MEDIUM</span>
+                    {% else %}<span class="badge risk-low">LOW</span>{% endif %}
+                    <code class="small text-muted">{{ approval.request_id | default('N/A') }}</code>
+                </div>
+                <small class="text-muted">{{ approval.timestamp | default('') }}</small>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <strong class="small text-muted d-block">Action Type</strong>
+                        <span>{{ approval.action_type | default(approval.action | default('N/A')) }}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong class="small text-muted d-block">Requested By</strong>
+                        <span>{{ approval.requested_by | default('System') }}</span>
+                    </div>
+                    {% if approval.reason %}
+                    <div class="col-12">
+                        <strong class="small text-muted d-block">Reason</strong>
+                        <span class="small">{{ approval.reason }}</span>
+                    </div>
+                    {% endif %}
+                    {% if approval.status == 'PENDING' and permissions.can_approve %}
+                    <div class="col-12">
+                        <div class="alert alert-warning py-2 mb-2 small">
+                            <i class="bi bi-shield-exclamation me-1"></i>
+                            <strong>Human Review Required:</strong> This operation requires DBA approval before execution on Azure SQL Database.
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="/approve/{{ approval.request_id }}" class="btn btn-success">
+                                <i class="bi bi-check-circle me-1"></i>Approve Execution
                             </a>
-
-                            <a
-                                href="/reject/{{ approval.request_id }}"
-                                class="btn btn-danger btn-sm"
-                            >
-
-                                Reject
-
+                            <a href="/reject/{{ approval.request_id }}" class="btn btn-danger">
+                                <i class="bi bi-x-circle me-1"></i>Reject
                             </a>
-
-                        {% else %}
-
-                            <span class="text-muted">
-
-                                Completed
-
-                            </span>
-
-                        {% endif %}
-
-                    </td>
-
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
+                        </div>
+                    </div>
+                    {% elif approval.status == 'PENDING' %}
+                    <div class="col-12">
+                        <span class="text-muted small"><i class="bi bi-lock me-1"></i>Awaiting DBA/Admin approval</span>
+                    </div>
+                    {% elif approval.status == 'APPROVED' %}
+                    <div class="col-12">
+                        <span class="text-success small"><i class="bi bi-person-check me-1"></i>
+                            Approved by {{ approval.approved_by | default('DBA') }}
+                            {% if approval.approved_timestamp %} at {{ approval.approved_timestamp[:16] }}{% endif %}
+                        </span>
+                    </div>
+                    {% else %}
+                    <div class="col-12">
+                        <span class="text-danger small"><i class="bi bi-person-x me-1"></i>
+                            Rejected by {{ approval.rejected_by | default('DBA') }}
+                            {% if approval.rejection_reason %} &bull; {{ approval.rejection_reason }}{% endif %}
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
     </div>
-
-    {% else %}
-
-    <div class="alert alert-info mb-0">
-
-        No approval requests found.
-
-    </div>
-
-    {% endif %}
-
+    {% endfor %}
 </div>
-```
-
-</div>
-
+{% else %}
+<div class="card"><div class="card-body text-center py-5">
+    <i class="bi bi-shield-check text-muted" style="font-size:3rem;"></i>
+    <p class="text-muted mt-2">No approval requests found.</p>
+    <a href="/nlp" class="btn btn-warning text-dark">Use NLP Assistant to create requests</a>
+</div></div>
+{% endif %}
 {% endblock %}

@@ -1,525 +1,359 @@
 {% extends "base.html" %}
 
 {% block content %}
-
 <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
-
-```
-<div>
-
-    <h2 class="fw-bold mb-1">
-
-        AI DBA Operations Control Center
-
-    </h2>
-
-    <p class="text-muted mb-0">
-
-        Monitoring • AI Analysis • Governance • Repository • Agent Actions
-
-    </p>
-
+    <div>
+        <h2 class="fw-bold mb-1">
+            <i class="bi bi-speedometer2 me-2 text-primary"></i>AI DBA Operations Control Center
+        </h2>
+        <p class="text-muted mb-0">
+            Monitoring &bull; AI Analysis &bull; Governance &bull; Repository &bull; Agent Actions
+        </p>
+    </div>
+    <div class="mt-2 mt-md-0 d-flex gap-2">
+        {% if metrics.platform_health == "STABLE" %}
+        <span class="badge bg-success fs-6"><i class="bi bi-check-circle me-1"></i>Platform Stable</span>
+        {% else %}
+        <span class="badge bg-danger fs-6"><i class="bi bi-exclamation-triangle me-1"></i>Attention Required</span>
+        {% endif %}
+        <button class="btn btn-outline-primary btn-sm" onclick="refreshMetrics()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+        </button>
+    </div>
 </div>
 
-<div class="mt-2 mt-md-0">
-
-    {% if metrics.platform_health == "STABLE" %}
-
-    <span class="badge bg-success fs-6">
-
-        Platform Stable
-
-    </span>
-
-    {% else %}
-
-    <span class="badge bg-danger fs-6">
-
-        Attention Required
-
-    </span>
-
-    {% endif %}
-
-</div>
-```
-
-</div>
-
-<!-- ===================================================== -->
-
-<!-- PLATFORM OVERVIEW -->
-
-<!-- ===================================================== -->
-
+<!-- PLATFORM KPIs -->
 <div class="row g-3">
-
-```
-<div class="col-xl-3 col-md-6">
-
-    <div class="card border-0 shadow-sm h-100">
-
-        <div class="card-body">
-
-            <div class="text-muted">
-
-                Platform Health
-
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card {% if metrics.platform_health == 'STABLE' %}green{% else %}red{% endif %}">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small mb-1">Platform Health</div>
+                        {% if metrics.platform_health == "STABLE" %}
+                        <h4 class="text-success fw-bold mb-0">STABLE</h4>
+                        {% else %}
+                        <h4 class="text-danger fw-bold mb-0">ATTENTION</h4>
+                        {% endif %}
+                    </div>
+                    <i class="bi bi-heart-pulse fs-2 text-muted"></i>
+                </div>
             </div>
-
-            <hr>
-
-            {% if metrics.platform_health == "STABLE" %}
-
-            <h4 class="text-success">
-
-                STABLE
-
-            </h4>
-
-            {% else %}
-
-            <h4 class="text-danger">
-
-                ATTENTION REQUIRED
-
-            </h4>
-
-            {% endif %}
-
         </div>
-
     </div>
-
-</div>
-
-<div class="col-xl-3 col-md-6">
-
-    <div class="card border-0 shadow-sm h-100">
-
-        <div class="card-body">
-
-            <div class="text-muted">
-
-                Total Incidents
-
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card blue">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small mb-1">Total Incidents</div>
+                        <div class="stat-number text-primary">{{ metrics.total_incidents }}</div>
+                    </div>
+                    <i class="bi bi-collection fs-2 text-muted"></i>
+                </div>
             </div>
-
-            <hr>
-
-            <h1 class="fw-bold">
-
-                {{ metrics.total_incidents }}
-
-            </h1>
-
         </div>
-
     </div>
-
-</div>
-
-<div class="col-xl-3 col-md-6">
-
-    <div class="card border-0 shadow-sm h-100">
-
-        <div class="card-body">
-
-            <div class="text-muted">
-
-                Healthy Incidents
-
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card green">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small mb-1">Healthy</div>
+                        <div class="stat-number text-success">{{ metrics.healthy_incidents }}</div>
+                    </div>
+                    <i class="bi bi-check-circle fs-2 text-muted"></i>
+                </div>
             </div>
-
-            <hr>
-
-            <h1 class="fw-bold text-success">
-
-                {{ metrics.healthy_incidents }}
-
-            </h1>
-
         </div>
-
     </div>
-
-</div>
-
-<div class="col-xl-3 col-md-6">
-
-    <div class="card border-0 shadow-sm h-100">
-
-        <div class="card-body">
-
-            <div class="text-muted">
-
-                Attention Required
-
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card red">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small mb-1">Attention Required</div>
+                        <div class="stat-number text-danger">{{ metrics.attention_required }}</div>
+                    </div>
+                    <i class="bi bi-exclamation-triangle fs-2 text-muted"></i>
+                </div>
             </div>
-
-            <hr>
-
-            <h1 class="fw-bold text-danger">
-
-                {{ metrics.attention_required }}
-
-            </h1>
-
         </div>
-
     </div>
-
-</div>
-```
-
 </div>
 
-<!-- ===================================================== -->
-
-<!-- OPERATIONS KPI -->
-
-<!-- ===================================================== -->
-
+<!-- OPERATIONS KPI ROW 2 -->
 <div class="row g-3 mt-1">
-
-```
-<div class="col-xl-4 col-md-6">
-
-    <div class="card border-0 shadow-sm h-100">
-
-        <div class="card-body">
-
-            <div class="text-muted">
-
-                Total Actions
-
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card cyan">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small mb-1">Total Actions</div>
+                        <div class="stat-number text-info">{{ metrics.total_actions }}</div>
+                    </div>
+                    <i class="bi bi-lightning-charge fs-2 text-muted"></i>
+                </div>
             </div>
-
-            <hr>
-
-            <h1 class="fw-bold text-primary">
-
-                {{ metrics.total_actions }}
-
-            </h1>
-
         </div>
-
     </div>
-
-</div>
-
-<div class="col-xl-4 col-md-6">
-
-    <div class="card border-0 shadow-sm h-100">
-
-        <div class="card-body">
-
-            <div class="text-muted">
-
-                Audit Events
-
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card yellow">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small mb-1">Pending Approvals</div>
+                        <div class="stat-number text-warning">{{ metrics.pending_requests }}</div>
+                    </div>
+                    <i class="bi bi-hourglass-split fs-2 text-muted"></i>
+                </div>
             </div>
-
-            <hr>
-
-            <h1 class="fw-bold text-secondary">
-
-                {{ metrics.total_audit_events }}
-
-            </h1>
-
         </div>
-
     </div>
-
-</div>
-
-<div class="col-xl-4 col-md-12">
-
-    <div class="card border-0 shadow-sm h-100">
-
-        <div class="card-body">
-
-            <div class="text-muted">
-
-                Reports Generated
-
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card green">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small mb-1">Approved</div>
+                        <div class="stat-number text-success">{{ metrics.approved_requests }}</div>
+                    </div>
+                    <i class="bi bi-shield-check fs-2 text-muted"></i>
+                </div>
             </div>
-
-            <hr>
-
-            <h1 class="fw-bold text-success">
-
-                {{ metrics.total_reports }}
-
-            </h1>
-
         </div>
-
     </div>
-
-</div>
-```
-
-</div>
-
-<!-- ===================================================== -->
-
-<!-- GOVERNANCE KPI -->
-
-<!-- ===================================================== -->
-
-<div class="row g-3 mt-1">
-
-```
-<div class="col-xl-3 col-md-6">
-
-    <div class="card border-0 shadow-sm h-100">
-
-        <div class="card-body">
-
-            <div class="text-muted">
-
-                Total Requests
-
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card blue">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small mb-1">Reports Generated</div>
+                        <div class="stat-number">{{ metrics.total_reports }}</div>
+                    </div>
+                    <i class="bi bi-file-earmark-bar-graph fs-2 text-muted"></i>
+                </div>
             </div>
-
-            <hr>
-
-            <h1 class="fw-bold">
-
-                {{ metrics.total_requests }}
-
-            </h1>
-
         </div>
-
     </div>
-
 </div>
 
-<div class="col-xl-3 col-md-6">
-
-    <div class="card border-0 shadow-sm h-100">
-
-        <div class="card-body">
-
-            <div class="text-muted">
-
-                Pending
-
+<!-- CHARTS ROW -->
+<div class="row g-4 mt-1">
+    <!-- Incident Trend Chart -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-white d-flex align-items-center">
+                <strong><i class="bi bi-graph-up me-2 text-primary"></i>Incident Trend (Last 7 Days)</strong>
+                <span class="ms-auto badge bg-light text-dark">Live</span>
             </div>
-
-            <hr>
-
-            <h1 class="fw-bold text-warning">
-
-                {{ metrics.pending_requests }}
-
-            </h1>
-
-        </div>
-
-    </div>
-
-</div>
-
-<div class="col-xl-3 col-md-6">
-
-    <div class="card border-0 shadow-sm h-100">
-
-        <div class="card-body">
-
-            <div class="text-muted">
-
-                Approved
-
+            <div class="card-body">
+                <canvas id="incidentTrendChart" height="100"></canvas>
             </div>
-
-            <hr>
-
-            <h1 class="fw-bold text-success">
-
-                {{ metrics.approved_requests }}
-
-            </h1>
-
         </div>
-
     </div>
-
-</div>
-
-<div class="col-xl-3 col-md-6">
-
-    <div class="card border-0 shadow-sm h-100">
-
-        <div class="card-body">
-
-            <div class="text-muted">
-
-                Rejected
-
+    <!-- Health Distribution Donut -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <strong><i class="bi bi-pie-chart me-2 text-success"></i>Health Distribution</strong>
             </div>
-
-            <hr>
-
-            <h1 class="fw-bold text-danger">
-
-                {{ metrics.rejected_requests }}
-
-            </h1>
-
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <canvas id="healthDonut" style="max-height:200px;"></canvas>
+            </div>
         </div>
-
     </div>
-
-</div>
-```
-
 </div>
 
-<!-- ===================================================== -->
-
-<!-- QUICK ACTIONS -->
-
-<!-- ===================================================== -->
-
-<div class="card border-0 shadow-sm mt-4">
-
-```
-<div class="card-header bg-white">
-
-    <strong>
-
-        Quick Navigation
-
-    </strong>
-
+<!-- GOVERNANCE SUMMARY + QUICK ACTIONS -->
+<div class="row g-4 mt-1">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white d-flex align-items-center">
+                <strong><i class="bi bi-bar-chart me-2 text-warning"></i>Governance Overview</strong>
+            </div>
+            <div class="card-body">
+                <canvas id="governanceChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <strong><i class="bi bi-lightning me-2 text-primary"></i>Quick Actions</strong>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <a href="/monitoring" class="btn btn-primary w-100 py-3">
+                            <i class="bi bi-activity d-block fs-4 mb-1"></i>Live Monitoring
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="/nlp" class="btn btn-warning w-100 py-3 text-dark">
+                            <i class="bi bi-robot d-block fs-4 mb-1"></i>NLP Assistant
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="/incidents" class="btn btn-danger w-100 py-3">
+                            <i class="bi bi-exclamation-triangle d-block fs-4 mb-1"></i>Incidents
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="/reports" class="btn btn-success w-100 py-3">
+                            <i class="bi bi-file-earmark-spreadsheet d-block fs-4 mb-1"></i>Excel Reports
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="/approvals" class="btn btn-outline-dark w-100 py-2">
+                            <i class="bi bi-shield-check me-1"></i>Governance
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="/analytics" class="btn btn-outline-primary w-100 py-2">
+                            <i class="bi bi-graph-up me-1"></i>Analytics
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
-<div class="card-body">
-
-    <a href="/monitoring" class="btn btn-primary me-2 mb-2">
-
-        Monitoring
-
-    </a>
-
-    <a href="/incidents" class="btn btn-danger me-2 mb-2">
-
-        Incidents
-
-    </a>
-
-    <a href="/approvals" class="btn btn-warning me-2 mb-2">
-
-        Governance
-
-    </a>
-
-    <a href="/actions" class="btn btn-dark me-2 mb-2">
-
-        Actions
-
-    </a>
-
-    <a href="/analytics" class="btn btn-success me-2 mb-2">
-
-        Analytics
-
-    </a>
-
-</div>
-```
-
-</div>
-
-<!-- ===================================================== -->
-
-<!-- OPERATIONS SUMMARY -->
-
-<!-- ===================================================== -->
-
+<!-- LATEST INCIDENT & REPORT -->
 <div class="row mt-4">
-
-```
-<div class="col-lg-6">
-
-    <div class="card border-0 shadow-sm h-100">
-
-        <div class="card-header bg-white">
-
-            <strong>
-
-                Latest Incident
-
-            </strong>
-
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <strong><i class="bi bi-clock-history me-2"></i>Latest Status</strong>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm table-borderless mb-0">
+                    <tr><td class="text-muted">Status</td><td class="fw-bold">{{ metrics.latest_status }}</td></tr>
+                    <tr><td class="text-muted">Records</td><td class="fw-bold">{{ metrics.repository_records }}</td></tr>
+                    <tr><td class="text-muted">Health</td><td class="fw-bold">{{ metrics.platform_health }}</td></tr>
+                    <tr><td class="text-muted">Audit Events</td><td class="fw-bold">{{ metrics.total_audit_events }}</td></tr>
+                </table>
+            </div>
         </div>
-
-        <div class="card-body">
-
-            <p>
-
-                <strong>Status:</strong>
-
-                {{ metrics.latest_status }}
-
-            </p>
-
-            <p>
-
-                <strong>Repository Records:</strong>
-
-                {{ metrics.repository_records }}
-
-            </p>
-
-            <p class="mb-0">
-
-                <strong>Platform Health:</strong>
-
-                {{ metrics.platform_health }}
-
-            </p>
-
-        </div>
-
     </div>
-
-</div>
-
-<div class="col-lg-6">
-
-    <div class="card border-0 shadow-sm h-100">
-
-        <div class="card-header bg-white">
-
-            <strong>
-
-                Latest Report
-
-            </strong>
-
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <strong><i class="bi bi-file-earmark-text me-2"></i>Latest Report</strong>
+            </div>
+            <div class="card-body">
+                <small class="text-muted">{{ metrics.latest_report }}</small>
+                <div class="mt-2">
+                    <a href="/reports" class="btn btn-sm btn-outline-success">
+                        <i class="bi bi-download me-1"></i>View Reports
+                    </a>
+                    <a href="/api/reports/incidents/csv" class="btn btn-sm btn-outline-secondary ms-1">
+                        <i class="bi bi-filetype-csv me-1"></i>Export CSV
+                    </a>
+                </div>
+            </div>
         </div>
-
-        <div class="card-body">
-
-            <small class="text-muted">
-
-                {{ metrics.latest_report }}
-
-            </small>
-
-        </div>
-
     </div>
-
-</div>
-```
-
 </div>
 
+<script>
+// Load live metrics and render charts
+async function loadCharts() {
+    try {
+        const resp = await fetch('/api/metrics/live');
+        const data = await resp.json();
+        const chart = data.chart || {};
+
+        // Incident Trend Chart
+        const ctx1 = document.getElementById('incidentTrendChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: chart.labels || [],
+                datasets: [
+                    {
+                        label: 'Healthy',
+                        data: chart.healthy || [],
+                        backgroundColor: 'rgba(25, 135, 84, 0.7)',
+                        borderColor: '#198754',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                    },
+                    {
+                        label: 'Attention Required',
+                        data: chart.attention || [],
+                        backgroundColor: 'rgba(220, 53, 69, 0.7)',
+                        borderColor: '#dc3545',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'top' } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+
+        // Health Donut
+        const ctx2 = document.getElementById('healthDonut').getContext('2d');
+        const healthy = {{ metrics.healthy_incidents }};
+        const attention = {{ metrics.attention_required }};
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: ['Healthy', 'Attention Required'],
+                datasets: [{
+                    data: [healthy || 1, attention || 0],
+                    backgroundColor: ['#198754', '#dc3545'],
+                    borderWidth: 2,
+                    borderColor: '#fff',
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { size: 12 } } }
+                }
+            }
+        });
+
+        // Governance Bar Chart
+        const ctx3 = document.getElementById('governanceChart').getContext('2d');
+        new Chart(ctx3, {
+            type: 'bar',
+            data: {
+                labels: ['Total', 'Pending', 'Approved', 'Rejected'],
+                datasets: [{
+                    label: 'Governance Requests',
+                    data: [
+                        {{ metrics.total_requests }},
+                        {{ metrics.pending_requests }},
+                        {{ metrics.approved_requests }},
+                        {{ metrics.rejected_requests }}
+                    ],
+                    backgroundColor: ['#0d6efd', '#ffc107', '#198754', '#dc3545'],
+                    borderRadius: 6,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+
+    } catch(e) {
+        console.warn('Could not load live metrics:', e);
+    }
+}
+
+function refreshMetrics() {
+    location.reload();
+}
+
+loadCharts();
+</script>
 {% endblock %}
