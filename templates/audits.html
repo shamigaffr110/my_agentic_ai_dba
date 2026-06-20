@@ -1,291 +1,91 @@
 {% extends "base.html" %}
 
 {% block content %}
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-
-```
-<div>
-
-    <h2 class="fw-bold mb-1">
-
-        Audit Control Center
-
-    </h2>
-
-    <p class="text-muted mb-0">
-
-        Workflow Tracking • Governance Audit • Agent Activity
-
-    </p>
-
-</div>
-
-<div>
-
-    <span class="badge bg-primary fs-6">
-
-        {{ audit.total_events }} Events
-
-    </span>
-
-</div>
-```
-
-</div>
-
-<!-- ===================================================== -->
-
-<!-- AUDIT KPI -->
-
-<!-- ===================================================== -->
-
-<div class="row g-3 mb-4">
-
-```
-<div class="col-lg-3 col-md-6">
-
-    <div class="card shadow-sm h-100">
-
-        <div class="card-body">
-
-            <h6 class="text-muted">
-
-                Total Events
-
-            </h6>
-
-            <hr>
-
-            <h2 class="fw-bold">
-
-                {{ audit.total_events }}
-
-            </h2>
-
-        </div>
-
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-journal-text" style="color:var(--accent-blue);margin-right:12px;"></i>Audit <span>Control Center</span></h1>
+        <p class="page-subtitle">Workflow tracking &bull; Governance audit &bull; Agent activity log</p>
     </div>
-
-</div>
-
-<div class="col-lg-3 col-md-6">
-
-    <div class="card shadow-sm h-100">
-
-        <div class="card-body">
-
-            <h6 class="text-muted">
-
-                Audit Status
-
-            </h6>
-
-            <hr>
-
-            <span class="badge bg-success">
-
-                ACTIVE
-
-            </span>
-
-        </div>
-
+    <div class="page-actions">
+        <span class="badge-modern badge-blue"><i class="bi bi-list-ul"></i> {{ audit.total_events }} Events</span>
     </div>
-
 </div>
 
-<div class="col-lg-3 col-md-6">
-
-    <div class="card shadow-sm h-100">
-
-        <div class="card-body">
-
-            <h6 class="text-muted">
-
-                Governance Tracking
-
-            </h6>
-
-            <hr>
-
-            <span class="badge bg-success">
-
-                ENABLED
-
-            </span>
-
-        </div>
-
+<!-- AUDIT KPIs -->
+<div class="grid-4" style="margin-bottom:24px;">
+    <div class="glass-card stat-card blue">
+        <div class="stat-icon"><i class="bi bi-list-check"></i></div>
+        <div class="stat-label">Total Events</div>
+        <div class="stat-value" data-count="{{ audit.total_events }}">{{ audit.total_events }}</div>
+        <div class="stat-trend">Audit trail records</div>
     </div>
-
-</div>
-
-<div class="col-lg-3 col-md-6">
-
-    <div class="card shadow-sm h-100">
-
-        <div class="card-body">
-
-            <h6 class="text-muted">
-
-                Log File
-
-            </h6>
-
-            <hr>
-
-            <small>
-
-                {{ audit.log_file }}
-
-            </small>
-
-        </div>
-
+    <div class="glass-card stat-card green">
+        <div class="stat-icon"><i class="bi bi-shield-check"></i></div>
+        <div class="stat-label">Audit Status</div>
+        <div class="stat-value" style="font-size:18px;margin-top:4px;"><span style="color:var(--accent-green);">ACTIVE</span></div>
+        <div class="stat-trend" style="color:var(--accent-green);">Logging enabled</div>
     </div>
-
-</div>
-```
-
-</div>
-
-<!-- ===================================================== -->
-
-<!-- AUDIT HEALTH -->
-
-<!-- ===================================================== -->
-
-<div class="card shadow-sm mb-4">
-
-```
-<div class="card-header bg-white">
-
-    <strong>
-
-        Audit Health
-
-    </strong>
-
-</div>
-
-<div class="card-body">
-
-    <div class="row text-center">
-
-        <div class="col-md-4">
-
-            <span class="badge bg-success fs-6">
-
-                Audit Logging Active
-
-            </span>
-
-        </div>
-
-        <div class="col-md-4">
-
-            <span class="badge bg-success fs-6">
-
-                Repository Tracking Active
-
-            </span>
-
-        </div>
-
-        <div class="col-md-4">
-
-            <span class="badge bg-success fs-6">
-
-                Governance Tracking Active
-
-            </span>
-
-        </div>
-
+    <div class="glass-card stat-card cyan">
+        <div class="stat-icon"><i class="bi bi-eye"></i></div>
+        <div class="stat-label">Governance Tracking</div>
+        <div class="stat-value" style="font-size:18px;margin-top:4px;"><span style="color:#22d3ee;">ENABLED</span></div>
+        <div class="stat-trend">HITL workflow monitored</div>
     </div>
-
-</div>
-```
-
-</div>
-
-<!-- ===================================================== -->
-
-<!-- AUDIT EVENTS -->
-
-<!-- ===================================================== -->
-
-<div class="card shadow-sm">
-
-```
-<div class="card-header bg-white">
-
-    <strong>
-
-        Audit Trail
-
-    </strong>
-
+    <div class="glass-card stat-card purple">
+        <div class="stat-icon"><i class="bi bi-file-earmark-text"></i></div>
+        <div class="stat-label">Log File</div>
+        <div class="stat-value" style="font-size:13px;margin-top:8px;font-family:'JetBrains Mono',monospace;">{{ audit.log_file | default('audit.log') }}</div>
+        <div class="stat-trend">Active log target</div>
+    </div>
 </div>
 
-<div class="card-body">
+<!-- AUDIT HEALTH INDICATORS -->
+<div class="glass-card" style="padding:22px;margin-bottom:20px;">
+    <div class="section-header">
+        <div class="section-title"><i class="bi bi-activity"></i> Audit Health</div>
+    </div>
+    <div class="grid-3" style="gap:14px;margin-top:16px;">
+        {% for label, icon in [('Audit Logging Active', 'bi-journal-check'), ('Repository Tracking Active', 'bi-database-check'), ('Governance Tracking Active', 'bi-shield-check')] %}
+        <div style="display:flex;align-items:center;gap:12px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);border-radius:12px;padding:14px 18px;">
+            <i class="bi {{ icon }}" style="color:var(--accent-green);font-size:20px;flex-shrink:0;"></i>
+            <span style="font-size:13px;font-weight:600;color:white;">{{ label }}</span>
+            <i class="bi bi-check-circle-fill" style="color:var(--accent-green);margin-left:auto;"></i>
+        </div>
+        {% endfor %}
+    </div>
+</div>
 
+<!-- AUDIT TRAIL -->
+<div class="glass-card" style="overflow:hidden;">
+    <div style="padding:18px 22px;border-bottom:1px solid var(--glass-border);display:flex;align-items:center;gap:10px;">
+        <i class="bi bi-list-ul" style="color:var(--accent-blue);font-size:18px;"></i>
+        <span style="font-size:14px;font-weight:700;color:white;">Audit Trail</span>
+    </div>
     {% if audit.events %}
-
-    <div class="table-responsive">
-
-        <table class="table table-hover align-middle">
-
-            <thead class="table-dark">
-
-                <tr>
-
-                    <th>Audit Event</th>
-
-                </tr>
-
+    <div style="overflow-x:auto;">
+        <table class="modern-table">
+            <thead>
+                <tr><th>Audit Event</th></tr>
             </thead>
-
             <tbody>
-
                 {% for event in audit.events %}
-
                 <tr>
-
                     <td>
-
-                        <small>
-
-                            {{ event }}
-
-                        </small>
-
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <i class="bi bi-chevron-right" style="color:var(--accent-blue);font-size:12px;flex-shrink:0;"></i>
+                            <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-secondary);">{{ event }}</span>
+                        </div>
                     </td>
-
                 </tr>
-
                 {% endfor %}
-
             </tbody>
-
         </table>
-
     </div>
-
     {% else %}
-
-    <div class="alert alert-info mb-0">
-
-        No audit events found.
-
+    <div class="empty-state">
+        <i class="bi bi-journal"></i>
+        <p>No audit events found.</p>
     </div>
-
     {% endif %}
-
 </div>
-```
-
-</div>
-
 {% endblock %}

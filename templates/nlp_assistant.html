@@ -1,146 +1,119 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-header">
     <div>
-        <h2 class="fw-bold mb-1"><i class="bi bi-robot me-2 text-primary"></i>AI NLP Assistant</h2>
-        <p class="text-muted mb-0">Natural Language to SQL &bull; Human-in-the-Loop Governance &bull; Agentic AI</p>
+        <h1 class="page-title"><i class="bi bi-robot" style="color:var(--accent-blue);margin-right:12px;"></i>AI NLP <span>Assistant</span></h1>
+        <p class="page-subtitle">Natural Language to SQL &bull; Human-in-the-Loop Governance &bull; Agentic AI</p>
     </div>
-    <div>
-        <span class="badge bg-warning text-dark fs-6 me-2">
-            <i class="bi bi-shield-exclamation me-1"></i>HITL ACTIVE
-        </span>
+    <div class="page-actions">
+        <span class="badge-modern badge-orange"><i class="bi bi-shield-exclamation"></i> HITL ACTIVE</span>
         {% if pending_sessions %}
-        <span class="badge bg-danger fs-6">
-            {{ pending_sessions|length }} Pending Approval
-        </span>
+        <span class="badge-modern badge-red"><i class="bi bi-clock"></i> {{ pending_sessions|length }} Pending</span>
         {% endif %}
     </div>
 </div>
 
 <!-- WORKFLOW STEPS -->
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card text-center p-3 border-primary">
-            <div class="text-primary fs-1 mb-1"><i class="bi bi-chat-text"></i></div>
-            <div class="fw-bold">1. Natural Language</div>
-            <small class="text-muted">Type your DBA query in plain English</small>
-        </div>
+<div class="workflow-steps" style="margin-bottom:24px;">
+    <div class="workflow-step active">
+        <div class="step-num">1</div>
+        <div style="font-size:20px;color:var(--accent-blue);margin:6px 0;"><i class="bi bi-chat-text"></i></div>
+        <div style="font-size:12px;font-weight:700;color:white;">Natural Language</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">Ask in plain English</div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-center p-3 border-warning">
-            <div class="text-warning fs-1 mb-1"><i class="bi bi-cpu"></i></div>
-            <div class="fw-bold">2. AI Processing</div>
-            <small class="text-muted">Agent converts to T-SQL with risk analysis</small>
-        </div>
+    <div class="workflow-step">
+        <div class="step-num">2</div>
+        <div style="font-size:20px;color:var(--accent-orange);margin:6px 0;"><i class="bi bi-cpu"></i></div>
+        <div style="font-size:12px;font-weight:700;color:white;">AI Processing</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">Convert to T-SQL + risk</div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-center p-3 border-danger">
-            <div class="text-danger fs-1 mb-1"><i class="bi bi-person-check"></i></div>
-            <div class="fw-bold">3. Human Approval</div>
-            <small class="text-muted">DBA reviews HIGH/CRITICAL risk operations</small>
-        </div>
+    <div class="workflow-step">
+        <div class="step-num">3</div>
+        <div style="font-size:20px;color:var(--accent-red);margin:6px 0;"><i class="bi bi-person-check"></i></div>
+        <div style="font-size:12px;font-weight:700;color:white;">Human Approval</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">HIGH/CRITICAL reviewed</div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-center p-3 border-success">
-            <div class="text-success fs-1 mb-1"><i class="bi bi-play-circle"></i></div>
-            <div class="fw-bold">4. Execute</div>
-            <small class="text-muted">Approved SQL runs on Azure SQL Database</small>
-        </div>
+    <div class="workflow-step">
+        <div class="step-num">4</div>
+        <div style="font-size:20px;color:var(--accent-green);margin:6px 0;"><i class="bi bi-play-circle"></i></div>
+        <div style="font-size:12px;font-weight:700;color:white;">Execute</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">Approved SQL runs</div>
     </div>
 </div>
 
-<div class="row g-4">
-    <!-- CHAT INTERFACE -->
-    <div class="col-lg-7">
-        <div class="card h-100">
-            <div class="card-header bg-dark text-white d-flex align-items-center">
-                <i class="bi bi-terminal me-2"></i>
-                <strong>AI DBA Assistant</strong>
-                <span class="ms-auto badge bg-success">Ready</span>
-            </div>
+<div style="display:grid;grid-template-columns:3fr 2fr;gap:18px;">
+    <!-- CHAT -->
+    <div class="glass-card" style="display:flex;flex-direction:column;min-height:580px;">
+        <div style="padding:18px 22px;border-bottom:1px solid var(--glass-border);display:flex;align-items:center;gap:10px;">
+            <div style="width:10px;height:10px;border-radius:50%;background:var(--accent-green);animation:livePulse 1.5s infinite;"></div>
+            <span style="font-size:14px;font-weight:700;color:white;">AI DBA Assistant</span>
+            <span class="badge-modern badge-green" style="margin-left:auto;">Ready</span>
+        </div>
 
-            <!-- Chat Messages -->
-            <div id="chatMessages" class="card-body" style="height:400px;overflow-y:auto;background:#f8fafc;">
-                <div class="text-center py-4 text-muted" id="chatPlaceholder">
-                    <i class="bi bi-robot" style="font-size:3rem;color:#dee2e6;"></i>
-                    <p class="mt-2">Ask me anything about your database in plain English.</p>
-                    <div class="d-flex flex-wrap gap-2 justify-content-center mt-3">
-                        <button class="btn btn-outline-secondary btn-sm" onclick="setQuery('Show me all blocking sessions')">
-                            Show blocking sessions
-                        </button>
-                        <button class="btn btn-outline-secondary btn-sm" onclick="setQuery('Check backup status for all databases')">
-                            Check backup status
-                        </button>
-                        <button class="btn btn-outline-secondary btn-sm" onclick="setQuery('List top 10 queries by CPU usage')">
-                            Top CPU queries
-                        </button>
-                        <button class="btn btn-outline-secondary btn-sm" onclick="setQuery('Find fragmented indexes above 30%')">
-                            Fragmented indexes
-                        </button>
-                        <button class="btn btn-outline-secondary btn-sm" onclick="setQuery('Show failed SQL agent jobs in last 24 hours')">
-                            Failed jobs
-                        </button>
-                        <button class="btn btn-outline-danger btn-sm" onclick="setQuery('Kill blocking session 54')">
-                            Kill session (HIGH RISK)
-                        </button>
-                    </div>
+        <div id="chatMessages" class="chat-container" style="flex:1;">
+            <div id="chatPlaceholder" style="text-align:center;padding:30px 20px;color:var(--text-muted);">
+                <i class="bi bi-robot" style="font-size:3rem;opacity:0.3;display:block;margin-bottom:16px;"></i>
+                <p style="margin-bottom:20px;font-size:14px;">Ask me anything about your database in plain English.</p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+                    <button class="btn-glow btn-glass" onclick="setQuery('Show me all blocking sessions')">Blocking sessions</button>
+                    <button class="btn-glow btn-glass" onclick="setQuery('Check backup status for all databases')">Backup status</button>
+                    <button class="btn-glow btn-glass" onclick="setQuery('List top 10 queries by CPU usage')">Top CPU queries</button>
+                    <button class="btn-glow btn-glass" onclick="setQuery('Find fragmented indexes above 30%')">Fragmented indexes</button>
+                    <button class="btn-glow btn-glass" onclick="setQuery('Show failed SQL agent jobs in last 24 hours')">Failed jobs</button>
+                    <button class="btn-glow btn-red" style="font-size:12px;" onclick="setQuery('Kill blocking session 54')"><i class="bi bi-exclamation-triangle"></i> Kill session (HIGH)</button>
                 </div>
             </div>
+        </div>
 
-            <!-- Input -->
-            <div class="card-footer bg-white">
-                <div class="d-flex gap-2">
-                    <input type="text" id="nlpInput" class="form-control"
-                           placeholder="e.g. Show me blocking sessions causing high wait times..."
-                           onkeypress="if(event.key==='Enter')submitNLPQuery()">
-                    <button class="btn btn-primary px-4" onclick="submitNLPQuery()" id="submitBtn">
-                        <i class="bi bi-send"></i>
-                    </button>
-                </div>
-                <small class="text-muted mt-1 d-block">
-                    <i class="bi bi-info-circle me-1"></i>
-                    HIGH/CRITICAL risk operations require DBA approval before execution.
-                </small>
-            </div>
+        <div class="chat-input-area">
+            <input type="text" id="nlpInput" class="chat-input"
+                   placeholder="e.g. Show me blocking sessions causing high wait times..."
+                   onkeypress="if(event.key==='Enter')submitNLPQuery()">
+            <button class="btn-glow btn-blue" onclick="submitNLPQuery()" id="submitBtn" style="border-radius:99px;padding:11px 20px;">
+                <i class="bi bi-send"></i>
+            </button>
+        </div>
+        <div style="padding:8px 22px;font-size:11px;color:var(--text-muted);">
+            <i class="bi bi-info-circle me-1"></i>HIGH/CRITICAL risk operations require DBA approval before execution.
         </div>
     </div>
 
-    <!-- PENDING APPROVALS & HISTORY -->
-    <div class="col-lg-5">
+    <!-- RIGHT PANEL -->
+    <div style="display:flex;flex-direction:column;gap:18px;">
         <!-- PENDING APPROVALS -->
         {% if pending_sessions %}
-        <div class="card mb-3 border-warning">
-            <div class="card-header bg-warning text-dark d-flex align-items-center">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                <strong>Pending Approvals ({{ pending_sessions|length }})</strong>
+        <div class="glass-card">
+            <div style="padding:16px 20px;border-bottom:1px solid var(--glass-border);display:flex;align-items:center;gap:8px;">
+                <i class="bi bi-exclamation-triangle-fill" style="color:var(--accent-orange);"></i>
+                <span style="font-size:13px;font-weight:700;color:white;">Pending Approvals</span>
+                <span class="badge-modern badge-orange" style="margin-left:auto;">{{ pending_sessions|length }}</span>
             </div>
-            <div class="card-body p-0">
+            <div style="max-height:280px;overflow-y:auto;">
                 {% for s in pending_sessions %}
-                <div class="p-3 border-bottom hitl-box {% if s.risk_level == 'CRITICAL' %}hitl-critical{% endif %} m-2 rounded">
-                    <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="badge risk-{{ s.risk_level | lower }}">{{ s.risk_level }}</span>
-                        <small class="text-muted">{{ s.timestamp[:16] if s.timestamp else '' }}</small>
+                <div style="padding:14px 18px;border-bottom:1px solid var(--glass-border);">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                        <span class="risk-{{ s.risk_level | lower }}">{{ s.risk_level }}</span>
+                        <span style="font-size:10px;color:var(--text-muted);">{{ s.timestamp[:16] if s.timestamp else '' }}</span>
                     </div>
-                    <p class="mb-1 small"><strong>Query:</strong> {{ s.user_query[:80] }}{% if s.user_query|length > 80 %}...{% endif %}</p>
+                    <p style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">{{ s.user_query[:80] }}{% if s.user_query|length > 80 %}...{% endif %}</p>
                     {% if s.approval_message %}
-                    <div class="alert alert-warning p-2 mb-2" style="font-size:12px;">
-                        <i class="bi bi-shield-exclamation me-1"></i>{{ s.approval_message }}
+                    <div class="hitl-banner {% if s.risk_level == 'CRITICAL' %}critical{% else %}high{% endif %}" style="margin-bottom:8px;">
+                        <i class="bi bi-shield-exclamation" style="color:var(--accent-orange);font-size:14px;flex-shrink:0;"></i>
+                        <span style="font-size:11px;color:var(--text-secondary);">{{ s.approval_message }}</span>
                     </div>
                     {% endif %}
-                    <div class="sql-block mb-2">{{ s.sql[:200] if s.sql else 'N/A' }}</div>
-                    <div class="d-flex gap-2">
+                    <div class="sql-code" style="font-size:11px;max-height:80px;overflow:hidden;">{{ s.sql[:200] if s.sql else 'N/A' }}</div>
+                    <div style="display:flex;gap:8px;margin-top:10px;">
                         {% if permissions.can_approve %}
-                        <button class="btn btn-success btn-sm flex-fill"
-                                onclick="approveSession('{{ s.session_id }}')">
-                            <i class="bi bi-check-circle me-1"></i>Approve
+                        <button class="btn-glow btn-green" style="flex:1;font-size:12px;justify-content:center;" onclick="approveSession('{{ s.session_id }}')">
+                            <i class="bi bi-check-circle"></i> Approve
                         </button>
-                        <button class="btn btn-danger btn-sm flex-fill"
-                                onclick="rejectSession('{{ s.session_id }}')">
-                            <i class="bi bi-x-circle me-1"></i>Deny
+                        <button class="btn-glow btn-red" style="flex:1;font-size:12px;justify-content:center;" onclick="rejectSession('{{ s.session_id }}')">
+                            <i class="bi bi-x-circle"></i> Deny
                         </button>
                         {% else %}
-                        <span class="text-muted small"><i class="bi bi-lock me-1"></i>DBA/Admin approval required</span>
+                        <span style="font-size:11px;color:var(--text-muted);"><i class="bi bi-lock me-1"></i>DBA/Admin approval required</span>
                         {% endif %}
                     </div>
                 </div>
@@ -150,39 +123,43 @@
         {% endif %}
 
         <!-- RECENT SESSIONS -->
-        <div class="card">
-            <div class="card-header bg-white d-flex align-items-center">
-                <strong><i class="bi bi-clock-history me-2"></i>Recent Sessions</strong>
-                <a href="#" class="ms-auto btn btn-outline-secondary btn-sm" onclick="location.reload()">
+        <div class="glass-card" style="flex:1;">
+            <div style="padding:16px 20px;border-bottom:1px solid var(--glass-border);display:flex;align-items:center;gap:8px;">
+                <i class="bi bi-clock-history" style="color:var(--accent-blue);"></i>
+                <span style="font-size:13px;font-weight:700;color:white;">Recent Sessions</span>
+                <button class="btn-glow btn-glass" style="margin-left:auto;padding:5px 12px;font-size:11px;" onclick="location.reload()">
                     <i class="bi bi-arrow-clockwise"></i>
-                </a>
+                </button>
             </div>
             <div style="max-height:350px;overflow-y:auto;">
                 {% for s in recent_sessions %}
-                <div class="d-flex align-items-start p-2 border-bottom">
-                    <div class="me-2 mt-1">
-                        {% if s.status == 'EXECUTED' %}<i class="bi bi-check-circle-fill text-success"></i>
-                        {% elif s.status == 'REJECTED' %}<i class="bi bi-x-circle-fill text-danger"></i>
-                        {% elif s.status == 'PENDING_APPROVAL' %}<i class="bi bi-clock-fill text-warning"></i>
-                        {% elif s.status == 'APPROVED' %}<i class="bi bi-shield-check text-primary"></i>
-                        {% else %}<i class="bi bi-circle text-secondary"></i>{% endif %}
+                <div style="display:flex;align-items:start;gap:10px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,0.04);">
+                    <div style="margin-top:2px;font-size:15px;">
+                        {% if s.status == 'EXECUTED' %}<i class="bi bi-check-circle-fill" style="color:var(--accent-green);"></i>
+                        {% elif s.status == 'REJECTED' %}<i class="bi bi-x-circle-fill" style="color:var(--accent-red);"></i>
+                        {% elif s.status == 'PENDING_APPROVAL' %}<i class="bi bi-clock-fill" style="color:var(--accent-orange);"></i>
+                        {% elif s.status == 'APPROVED' %}<i class="bi bi-shield-check" style="color:var(--accent-blue);"></i>
+                        {% else %}<i class="bi bi-circle" style="color:var(--text-muted);"></i>{% endif %}
                     </div>
                     <div style="flex:1;min-width:0;">
-                        <div class="small text-truncate">{{ s.user_query[:60] if s.user_query else 'N/A' }}</div>
-                        <div class="d-flex gap-1 mt-1">
-                            <span class="badge risk-{{ s.risk_level | lower }}" style="font-size:9px;">{{ s.risk_level }}</span>
-                            <span class="badge bg-secondary" style="font-size:9px;">{{ s.status }}</span>
-                            {% if s.requested_by %}<span class="badge bg-light text-dark" style="font-size:9px;">{{ s.requested_by }}</span>{% endif %}
+                        <div style="font-size:12px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ s.user_query[:55] if s.user_query else 'N/A' }}</div>
+                        <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+                            <span class="risk-{{ s.risk_level | lower }}">{{ s.risk_level }}</span>
+                            <span class="badge-modern badge-gray">{{ s.status }}</span>
+                            {% if s.requested_by %}<span class="badge-modern badge-gray">{{ s.requested_by }}</span>{% endif %}
                         </div>
                     </div>
                     {% if s.status == 'APPROVED' and permissions.can_execute %}
-                    <button class="btn btn-success btn-sm ms-1" onclick="executeSession('{{ s.session_id }}')" title="Execute">
+                    <button class="btn-glow btn-green" style="padding:6px 12px;font-size:11px;" onclick="executeSession('{{ s.session_id }}')" title="Execute">
                         <i class="bi bi-play"></i>
                     </button>
                     {% endif %}
                 </div>
                 {% else %}
-                <div class="p-3 text-center text-muted"><small>No sessions yet</small></div>
+                <div class="empty-state" style="padding:30px;">
+                    <i class="bi bi-chat-square-dots"></i>
+                    <p>No sessions yet. Start a conversation!</p>
+                </div>
                 {% endfor %}
             </div>
         </div>
@@ -190,15 +167,19 @@
 </div>
 
 <!-- RESULT MODAL -->
-<div class="modal fade" id="resultModal" tabindex="-1">
+<div class="modal fade modal-glass" id="resultModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-table me-2"></i>Query Results</h5>
+                <h5 class="modal-title"><i class="bi bi-table me-2" style="color:var(--accent-blue);"></i>Query Results</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body" id="resultModalBody">
-                <div class="text-center"><div class="spinner-border"></div></div>
+                <div style="text-align:center;padding:20px;">
+                    <div class="typing-indicator" style="justify-content:center;">
+                        <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -212,88 +193,93 @@ function setQuery(q) {
     document.getElementById('nlpInput').focus();
 }
 
-function addMessage(role, content, extra) {
-    const container = document.getElementById('chatMessages');
+function addMessage(role, html, extra) {
+    const c = document.getElementById('chatMessages');
     document.getElementById('chatPlaceholder').style.display = 'none';
-    const div = document.createElement('div');
-    div.className = 'mb-3 d-flex ' + (role === 'user' ? 'justify-content-end' : 'justify-content-start');
-    div.innerHTML = content;
-    container.appendChild(div);
-    container.scrollTop = container.scrollHeight;
+    const wrap = document.createElement('div');
+    wrap.style.display = 'flex';
+    wrap.style.justifyContent = role === 'user' ? 'flex-end' : 'flex-start';
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble ' + (role === 'user' ? 'bubble-user' : 'bubble-ai');
+    bubble.innerHTML = html;
+    wrap.appendChild(bubble);
+    c.appendChild(wrap);
     if (extra) {
-        const extraDiv = document.createElement('div');
-        extraDiv.className = 'mb-3';
-        extraDiv.innerHTML = extra;
-        container.appendChild(extraDiv);
-        container.scrollTop = container.scrollHeight;
+        const ed = document.createElement('div');
+        ed.innerHTML = extra;
+        c.appendChild(ed);
     }
+    c.scrollTop = c.scrollHeight;
 }
+
+function addTyping() {
+    const c = document.getElementById('chatMessages');
+    document.getElementById('chatPlaceholder').style.display = 'none';
+    const el = document.createElement('div');
+    el.id = 'typingEl';
+    el.className = 'typing-indicator';
+    el.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+    c.appendChild(el);
+    c.scrollTop = c.scrollHeight;
+}
+function removeTyping() { const el = document.getElementById('typingEl'); if(el) el.remove(); }
 
 async function submitNLPQuery() {
     const input = document.getElementById('nlpInput');
     const query = input.value.trim();
     if (!query) return;
-
     const btn = document.getElementById('submitBtn');
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+    btn.innerHTML = '<div class="typing-dot" style="width:5px;height:5px;background:white;"></div>';
 
-    // Show user message
-    addMessage('user', `<div class="chat-bubble-user">${escapeHtml(query)}</div>`);
+    addMessage('user', escapeHtml(query));
     input.value = '';
+    addTyping();
 
     try {
         const resp = await fetch('/api/nlp/query', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({query: query})
+            method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({query})
         });
         const data = await resp.json();
+        removeTyping();
 
-        if (data.error) {
-            addMessage('ai', `<div class="chat-bubble-ai text-danger"><i class="bi bi-exclamation-triangle me-1"></i>${escapeHtml(data.error)}</div>`);
-            return;
-        }
+        if (data.error) { addMessage('ai', `<span style="color:var(--accent-red);"><i class="bi bi-exclamation-triangle me-1"></i>${escapeHtml(data.error)}</span>`); return; }
 
         currentSessionId = data.session_id;
-        const riskClass = {CRITICAL:'danger', HIGH:'danger', MEDIUM:'warning', LOW:'success'}[data.risk_level] || 'secondary';
-        const riskBadge = `<span class="badge bg-${riskClass}">${data.risk_level}</span>`;
-        const intentBadge = `<span class="badge bg-info text-dark">${(data.intent||'').toUpperCase()}</span>`;
+        const riskColors = {CRITICAL:'var(--accent-red)', HIGH:'var(--accent-red)', MEDIUM:'var(--accent-orange)', LOW:'var(--accent-green)'};
+        const riskColor = riskColors[data.risk_level] || 'var(--text-muted)';
 
-        let aiHtml = `<div class="chat-bubble-ai w-100">
-            <div class="d-flex gap-2 mb-2">${riskBadge} ${intentBadge}</div>
-            <p class="mb-2"><strong>Explanation:</strong> ${escapeHtml(data.explanation||'')}</p>
-            <div class="sql-block mb-2">${escapeHtml(data.sql||'')}</div>`;
+        let aiHtml = `<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <span class="risk-${(data.risk_level||'').toLowerCase()}">${data.risk_level||'N/A'}</span>
+            <span class="badge-modern badge-blue">${(data.intent||'').toUpperCase()}</span>
+        </div>
+        <p style="font-size:13px;margin-bottom:10px;">${escapeHtml(data.explanation||'')}</p>
+        <div class="sql-code">${escapeHtml(data.sql||'')}</div>`;
 
         if (data.requires_approval) {
-            aiHtml += `<div class="alert alert-${riskClass === 'danger' ? 'danger' : 'warning'} mb-2 py-2">
-                <i class="bi bi-shield-exclamation me-1"></i>
-                <strong>HITL Required:</strong> ${escapeHtml(data.approval_message||'Human approval required')}
+            aiHtml += `<div class="hitl-banner ${data.risk_level === 'CRITICAL' ? 'critical' : 'high'}">
+                <i class="bi bi-shield-exclamation" style="color:var(--accent-orange);font-size:18px;flex-shrink:0;"></i>
+                <div><strong style="color:white;">HITL Required:</strong><br>
+                <span style="font-size:12px;color:var(--text-secondary);">${escapeHtml(data.approval_message||'Human approval required')}</span></div>
             </div>`;
             {% if permissions.can_approve %}
-            aiHtml += `<div class="d-flex gap-2">
-                <button class="btn btn-success btn-sm flex-fill" onclick="approveSession('${data.session_id}')">
-                    <i class="bi bi-check-circle me-1"></i>Approve &amp; Execute
-                </button>
-                <button class="btn btn-danger btn-sm flex-fill" onclick="rejectSession('${data.session_id}')">
-                    <i class="bi bi-x-circle me-1"></i>Deny
-                </button>
+            aiHtml += `<div style="display:flex;gap:8px;margin-top:12px;">
+                <button class="btn-glow btn-green" style="flex:1;justify-content:center;" onclick="approveSession('${data.session_id}')"><i class="bi bi-check-circle"></i> Approve &amp; Execute</button>
+                <button class="btn-glow btn-red" style="flex:1;justify-content:center;" onclick="rejectSession('${data.session_id}')"><i class="bi bi-x-circle"></i> Deny</button>
             </div>`;
             {% else %}
-            aiHtml += `<div class="text-muted small"><i class="bi bi-lock me-1"></i>Awaiting DBA/Admin approval</div>`;
+            aiHtml += `<p style="font-size:12px;color:var(--text-muted);margin-top:8px;"><i class="bi bi-lock me-1"></i>Awaiting DBA/Admin approval</p>`;
             {% endif %}
         } else {
             {% if permissions.can_execute %}
-            aiHtml += `<button class="btn btn-primary btn-sm" onclick="executeSession('${data.session_id}')">
-                <i class="bi bi-play-circle me-1"></i>Execute Query
-            </button>`;
+            aiHtml += `<button class="btn-glow btn-blue" style="margin-top:12px;" onclick="executeSession('${data.session_id}')"><i class="bi bi-play-circle"></i> Execute Query</button>`;
             {% endif %}
         }
-        aiHtml += `</div>`;
         addMessage('ai', aiHtml);
 
     } catch(e) {
-        addMessage('ai', `<div class="chat-bubble-ai text-danger">Error: ${e.message}</div>`);
+        removeTyping();
+        addMessage('ai', `<span style="color:var(--accent-red);">Error: ${e.message}</span>`);
     } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="bi bi-send"></i>';
@@ -305,8 +291,7 @@ async function approveSession(sessionId) {
         const r = await fetch(`/api/nlp/approve/${sessionId}`, {method:'POST'});
         const d = await r.json();
         if (d.success) {
-            showToast('Session approved! Click Execute to run.', 'success');
-            // Auto-execute after approval
+            showToast('Session approved!', 'success');
             await executeSession(sessionId);
         }
     } catch(e) { showToast('Approval failed: ' + e.message, 'danger'); }
@@ -326,8 +311,7 @@ async function rejectSession(sessionId) {
     if (reason === null) return;
     try {
         const r = await fetch(`/api/nlp/reject/${sessionId}`, {
-            method: 'POST',
-            headers: {'Content-Type':'application/json'},
+            method:'POST', headers:{'Content-Type':'application/json'},
             body: JSON.stringify({reason: reason || 'Rejected by DBA'})
         });
         const d = await r.json();
@@ -340,46 +324,27 @@ function showResultModal(result) {
     const modal = new bootstrap.Modal(document.getElementById('resultModal'));
     const body = document.getElementById('resultModalBody');
     if (result.success === false) {
-        body.innerHTML = `<div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>
-            ${escapeHtml(result.error||'Unknown error')}
-            ${result.note ? `<div class="mt-1 text-muted small">${result.note}</div>` : ''}
-        </div>`;
+        body.innerHTML = `<div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:16px;color:#f87171;">
+            <i class="bi bi-exclamation-triangle me-2"></i>${escapeHtml(result.error||'Unknown error')}
+            ${result.note ? `<div style="margin-top:8px;color:var(--text-muted);font-size:12px;">${result.note}</div>` : ''}</div>`;
     } else if (result.columns && result.columns.length > 0) {
-        let table = `<div class="table-responsive"><table class="table table-striped table-sm">
-            <thead class="table-dark"><tr>${result.columns.map(c=>`<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>
-            <tbody>`;
-        (result.rows||[]).forEach(row => {
-            table += `<tr>${row.map(v=>`<td>${escapeHtml(String(v??''))}</td>`).join('')}</tr>`;
-        });
+        let table = `<div style="overflow-x:auto;"><table class="modern-table">
+            <thead><tr>${result.columns.map(c=>`<th>${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>`;
+        (result.rows||[]).forEach(row => { table += `<tr>${row.map(v=>`<td>${escapeHtml(String(v??''))}</td>`).join('')}</tr>`; });
         table += `</tbody></table></div>`;
-        body.innerHTML = `<div class="alert alert-success py-2 mb-2">
-            <i class="bi bi-check-circle me-1"></i>
-            Executed successfully &bull; <strong>${result.row_count || 0} rows</strong>
-        </div>${table}`;
+        body.innerHTML = `<div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:10px;padding:12px;color:#34d399;margin-bottom:16px;">
+            <i class="bi bi-check-circle me-1"></i>Executed successfully &bull; <strong>${result.row_count||0} rows</strong></div>${table}`;
     } else {
-        body.innerHTML = `<div class="alert alert-success">
-            <i class="bi bi-check-circle me-1"></i>
-            Statement executed: ${result.message || 'Success'} &bull; Rows affected: ${result.row_count||0}
-        </div>`;
+        body.innerHTML = `<div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:10px;padding:16px;color:#34d399;">
+            <i class="bi bi-check-circle me-1"></i>${result.message||'Success'} &bull; Rows affected: ${result.row_count||0}</div>`;
     }
     modal.show();
 }
 
-function showToast(msg, type) {
-    const id = 'toast_' + Date.now();
-    const colors = {success:'#198754',danger:'#dc3545',warning:'#ffc107',info:'#0dcaf0'};
-    const el = document.createElement('div');
-    el.id = id;
-    el.style.cssText = `position:fixed;top:20px;right:20px;z-index:9999;background:${colors[type]||'#333'};color:white;padding:10px 18px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.2);font-size:14px;`;
-    el.textContent = msg;
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 3500);
-}
-
 function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.appendChild(document.createTextNode(text));
-    return div.innerHTML;
+    const d = document.createElement('div');
+    d.appendChild(document.createTextNode(String(text)));
+    return d.innerHTML;
 }
 </script>
 {% endblock %}

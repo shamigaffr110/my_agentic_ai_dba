@@ -1,151 +1,116 @@
 {% extends "base.html" %}
 
 {% block content %}
-
-<h2 class="mb-4">
-
-    Analytics Dashboard
-
-</h2>
-
-<div class="row">
-
-    <div class="col-md-3">
-
-        <div class="card shadow-sm">
-
-            <div class="card-body">
-
-                <h6>Total Incidents</h6>
-
-                <h3>
-
-                    {{ analytics.total_incidents }}
-
-                </h3>
-
-            </div>
-
-        </div>
-
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-graph-up-arrow" style="color:var(--accent-purple);margin-right:12px;"></i>Analytics <span>Dashboard</span></h1>
+        <p class="page-subtitle">Incident trends &bull; Performance insights &bull; Operations summary</p>
     </div>
-
-    <div class="col-md-3">
-
-        <div class="card shadow-sm">
-
-            <div class="card-body">
-
-                <h6>Healthy Incidents</h6>
-
-                <h3>
-
-                    {{ analytics.healthy_incidents }}
-
-                </h3>
-
-            </div>
-
-        </div>
-
+    <div class="page-actions">
+        <a href="/reports" class="btn-glow btn-glass"><i class="bi bi-file-earmark-spreadsheet"></i> Export Reports</a>
     </div>
-
-    <div class="col-md-3">
-
-        <div class="card shadow-sm">
-
-            <div class="card-body">
-
-                <h6>Attention Required</h6>
-
-                <h3>
-
-                    {{ analytics.attention_required }}
-
-                </h3>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="col-md-3">
-
-        <div class="card shadow-sm">
-
-            <div class="card-body">
-
-                <h6>Status</h6>
-
-                <h3>
-
-                    {{ analytics.status }}
-
-                </h3>
-
-            </div>
-
-        </div>
-
-    </div>
-
 </div>
 
-<div class="card shadow-sm mt-4">
-
-    <div class="card-body">
-
-        <h5>
-
-            Daily Operations Summary
-
-        </h5>
-
-        <hr>
-
-        <p>
-
-            <strong>Date:</strong>
-
-            {{ summary.date }}
-
-        </p>
-
-        <p>
-
-            <strong>Total Incidents:</strong>
-
-            {{ summary.total_incidents }}
-
-        </p>
-
-        <p>
-
-            <strong>Healthy Incidents:</strong>
-
-            {{ summary.healthy_incidents }}
-
-        </p>
-
-        <p>
-
-            <strong>Attention Required:</strong>
-
-            {{ summary.attention_required }}
-
-        </p>
-
-        <p>
-
-            <strong>Platform Health:</strong>
-
-            {{ summary.platform_health }}
-
-        </p>
-
+<!-- ANALYTICS KPIs -->
+<div class="grid-4" style="margin-bottom:24px;">
+    <div class="glass-card stat-card blue">
+        <div class="stat-icon"><i class="bi bi-collection"></i></div>
+        <div class="stat-label">Total Incidents</div>
+        <div class="stat-value" data-count="{{ analytics.total_incidents }}">{{ analytics.total_incidents }}</div>
+        <div class="stat-trend">All time records</div>
     </div>
-
+    <div class="glass-card stat-card green">
+        <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+        <div class="stat-label">Healthy Incidents</div>
+        <div class="stat-value" data-count="{{ analytics.healthy_incidents }}">{{ analytics.healthy_incidents }}</div>
+        <div class="stat-trend" style="color:var(--accent-green);">Normal operations</div>
+    </div>
+    <div class="glass-card stat-card red">
+        <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+        <div class="stat-label">Attention Required</div>
+        <div class="stat-value" data-count="{{ analytics.attention_required }}">{{ analytics.attention_required }}</div>
+        <div class="stat-trend">Needs DBA review</div>
+    </div>
+    <div class="glass-card stat-card {% if analytics.status == 'HEALTHY' %}green{% else %}orange{% endif %}">
+        <div class="stat-icon"><i class="bi bi-heart-pulse"></i></div>
+        <div class="stat-label">Platform Status</div>
+        <div class="stat-value" style="font-size:18px;margin-top:4px;">
+            <span style="color:{% if analytics.status == 'HEALTHY' %}var(--accent-green){% else %}var(--accent-orange){% endif %};">
+                {{ analytics.status | default('N/A') }}
+            </span>
+        </div>
+        <div class="stat-trend">Overall health</div>
+    </div>
 </div>
 
+<!-- CHARTS -->
+<div class="grid-2" style="margin-bottom:24px;">
+    <div class="glass-card chart-card">
+        <div class="chart-header">
+            <div>
+                <div class="chart-title"><i class="bi bi-bar-chart" style="color:var(--accent-blue);margin-right:8px;"></i>Incident Distribution</div>
+                <div class="chart-sub">Healthy vs Attention Required</div>
+            </div>
+        </div>
+        <canvas id="distributionChart"></canvas>
+    </div>
+    <div class="glass-card chart-card">
+        <div class="chart-header">
+            <div>
+                <div class="chart-title"><i class="bi bi-pie-chart" style="color:var(--accent-purple);margin-right:8px;"></i>Health Ratio</div>
+                <div class="chart-sub">Current platform health</div>
+            </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;height:200px;">
+            <canvas id="healthPie"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- DAILY SUMMARY -->
+<div class="glass-card" style="padding:22px;">
+    <div class="section-header">
+        <div class="section-title"><i class="bi bi-calendar-check"></i> Daily Operations Summary</div>
+        <span class="badge-modern badge-gray">{{ summary.date }}</span>
+    </div>
+    <div class="grid-4" style="gap:14px;margin-top:16px;">
+        {% for label, val, color in [
+            ('Date', summary.date, 'var(--accent-blue)'),
+            ('Total Incidents', summary.total_incidents, 'var(--accent-blue)'),
+            ('Healthy', summary.healthy_incidents, 'var(--accent-green)'),
+            ('Platform Health', summary.platform_health, 'var(--accent-green)' if summary.platform_health == 'STABLE' else 'var(--accent-red)'),
+        ] %}
+        <div style="background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:12px;padding:16px;">
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;">{{ label }}</div>
+            <div style="font-size:20px;font-weight:800;color:{{ color }};">{{ val }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+Chart.defaults.color = '#94a3b8';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+
+const healthy = {{ analytics.healthy_incidents }};
+const attention = {{ analytics.attention_required }};
+
+new Chart(document.getElementById('distributionChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Healthy', 'Attention Required'],
+        datasets: [{ data: [healthy, attention], backgroundColor: ['rgba(16,185,129,0.7)', 'rgba(239,68,68,0.7)'], borderColor: ['#10b981', '#ef4444'], borderWidth: 1, borderRadius: 8 }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(255,255,255,0.04)' } }, y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { stepSize: 1 } } } }
+});
+
+new Chart(document.getElementById('healthPie'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Healthy', 'Attention'],
+        datasets: [{ data: [healthy || 1, attention || 0], backgroundColor: ['rgba(16,185,129,0.8)', 'rgba(239,68,68,0.8)'], borderColor: ['#10b981', '#ef4444'], borderWidth: 2 }]
+    },
+    options: { cutout: '65%', responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 }, padding: 16 } } } }
+});
+</script>
 {% endblock %}

@@ -1,58 +1,62 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-header">
     <div>
-        <h2 class="fw-bold mb-1"><i class="bi bi-file-earmark-spreadsheet me-2 text-success"></i>Reports &amp; Excel Center</h2>
-        <p class="text-muted mb-0">Monthly Excel reports auto-generated &bull; CSV exports &bull; AI analysis reports</p>
+        <h1 class="page-title"><i class="bi bi-file-earmark-spreadsheet" style="color:var(--accent-green);margin-right:12px;"></i>Reports <span>&amp; Excel Center</span></h1>
+        <p class="page-subtitle">Monthly Excel reports auto-generated &bull; CSV exports &bull; AI analysis reports</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="page-actions">
         {% if permissions.can_export %}
-        <button class="btn btn-success" onclick="generateExcel()">
-            <i class="bi bi-file-earmark-excel me-1"></i>Generate Monthly Excel
+        <button class="btn-glow btn-green" onclick="generateExcel()">
+            <i class="bi bi-file-earmark-excel"></i> Generate Monthly Excel
         </button>
-        <a href="/api/reports/incidents/csv" class="btn btn-outline-secondary">
-            <i class="bi bi-filetype-csv me-1"></i>Export Incidents CSV
+        <a href="/api/reports/incidents/csv" class="btn-glow btn-glass">
+            <i class="bi bi-filetype-csv"></i> Export Incidents CSV
         </a>
         {% endif %}
     </div>
 </div>
 
+<div id="generateResult" style="margin-bottom:16px;display:none;"></div>
+
 <!-- EXCEL MONTHLY REPORTS -->
-<div class="card mb-4">
-    <div class="card-header bg-white">
-        <strong><i class="bi bi-file-earmark-excel me-2 text-success"></i>Monthly Excel Reports</strong>
-        <span class="ms-2 text-muted small">Auto-updated daily &bull; New file created each month</span>
+<div class="glass-card" style="margin-bottom:20px;">
+    <div style="padding:18px 22px;border-bottom:1px solid var(--glass-border);display:flex;align-items:center;gap:10px;">
+        <i class="bi bi-file-earmark-excel" style="color:var(--accent-green);font-size:18px;"></i>
+        <span style="font-size:14px;font-weight:700;color:white;">Monthly Excel Reports</span>
+        <span style="font-size:11px;color:var(--text-muted);margin-left:8px;">Auto-updated daily &bull; New file each month</span>
     </div>
-    <div class="card-body">
+    <div style="padding:20px;">
         {% if excel_files %}
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead class="table-light">
+        <div style="overflow-x:auto;">
+            <table class="modern-table">
+                <thead>
                     <tr>
-                        <th><i class="bi bi-file-earmark-excel me-1 text-success"></i>Report File</th>
+                        <th>Report File</th>
                         <th>Size</th>
                         <th>Last Modified</th>
-                        <th>Download</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for f in excel_files %}
                     <tr>
                         <td>
-                            <i class="bi bi-file-earmark-excel text-success me-2"></i>
-                            <strong>{{ f.filename }}</strong>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <i class="bi bi-file-earmark-excel" style="color:var(--accent-green);font-size:20px;"></i>
+                                <span style="font-weight:600;color:white;">{{ f.filename }}</span>
+                            </div>
                         </td>
-                        <td><span class="badge bg-light text-dark">{{ f.size_kb }} KB</span></td>
-                        <td class="text-muted small">{{ f.modified }}</td>
+                        <td><span class="badge-modern badge-gray">{{ f.size_kb }} KB</span></td>
+                        <td style="font-size:12px;">{{ f.modified }}</td>
                         <td>
                             {% if permissions.can_export %}
-                            <a href="/api/reports/excel/download/{{ f.filename }}"
-                               class="btn btn-sm btn-success">
-                                <i class="bi bi-download me-1"></i>Download
+                            <a href="/api/reports/excel/download/{{ f.filename }}" class="btn-glow btn-green" style="font-size:12px;">
+                                <i class="bi bi-download"></i> Download
                             </a>
                             {% else %}
-                            <span class="text-muted small"><i class="bi bi-lock me-1"></i>No permission</span>
+                            <span style="font-size:12px;color:var(--text-muted);"><i class="bi bi-lock me-1"></i>No permission</span>
                             {% endif %}
                         </td>
                     </tr>
@@ -61,12 +65,12 @@
             </table>
         </div>
         {% else %}
-        <div class="text-center py-4">
-            <i class="bi bi-file-earmark-excel text-muted" style="font-size:3rem;"></i>
-            <p class="text-muted mt-2">No Excel reports yet.</p>
+        <div class="empty-state">
+            <i class="bi bi-file-earmark-excel" style="color:var(--accent-green);opacity:0.4;"></i>
+            <p>No Excel reports yet.</p>
             {% if permissions.can_export %}
-            <button class="btn btn-success" onclick="generateExcel()">
-                <i class="bi bi-plus me-1"></i>Generate First Report
+            <button class="btn-glow btn-green" onclick="generateExcel()" style="margin-top:12px;">
+                <i class="bi bi-plus"></i> Generate First Report
             </button>
             {% endif %}
         </div>
@@ -74,90 +78,66 @@
     </div>
 </div>
 
-<!-- EXCEL REPORT STRUCTURE INFO -->
-<div class="card mb-4">
-    <div class="card-header bg-white">
-        <strong><i class="bi bi-info-circle me-2 text-info"></i>Excel Report Structure</strong>
+<!-- EXCEL STRUCTURE INFO -->
+<div class="glass-card" style="margin-bottom:20px;padding:22px;">
+    <div class="section-header">
+        <div class="section-title"><i class="bi bi-info-circle"></i> Excel Report Structure</div>
     </div>
-    <div class="card-body">
-        <div class="row g-3">
-            <div class="col-md-3">
-                <div class="card border-success h-100">
-                    <div class="card-body text-center">
-                        <i class="bi bi-calendar-check text-success fs-2 mb-2"></i>
-                        <div class="fw-bold">Summary Sheet</div>
-                        <small class="text-muted">Daily KPIs: incidents, health, approvals, reports</small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card border-danger h-100">
-                    <div class="card-body text-center">
-                        <i class="bi bi-exclamation-triangle text-danger fs-2 mb-2"></i>
-                        <div class="fw-bold">Daily Incidents</div>
-                        <small class="text-muted">All incidents with AI analysis and risk levels</small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card border-primary h-100">
-                    <div class="card-body text-center">
-                        <i class="bi bi-graph-up text-primary fs-2 mb-2"></i>
-                        <div class="fw-bold">Performance Metrics</div>
-                        <small class="text-muted">CPU, blocking sessions, wait types, DB size</small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card border-warning h-100">
-                    <div class="card-body text-center">
-                        <i class="bi bi-robot text-warning fs-2 mb-2"></i>
-                        <div class="fw-bold">NLP Actions</div>
-                        <small class="text-muted">All AI assistant queries with HITL approval history</small>
-                    </div>
-                </div>
-            </div>
+    <div class="grid-4" style="gap:14px;">
+        <div class="glass-card" style="padding:20px;text-align:center;border-top:2px solid var(--accent-green);">
+            <i class="bi bi-calendar-check" style="font-size:28px;color:var(--accent-green);display:block;margin-bottom:10px;"></i>
+            <div style="font-size:13px;font-weight:700;color:white;margin-bottom:6px;">Summary Sheet</div>
+            <div style="font-size:11px;color:var(--text-muted);">Daily KPIs: incidents, health, approvals, reports</div>
+        </div>
+        <div class="glass-card" style="padding:20px;text-align:center;border-top:2px solid var(--accent-red);">
+            <i class="bi bi-exclamation-triangle" style="font-size:28px;color:var(--accent-red);display:block;margin-bottom:10px;"></i>
+            <div style="font-size:13px;font-weight:700;color:white;margin-bottom:6px;">Daily Incidents</div>
+            <div style="font-size:11px;color:var(--text-muted);">All incidents with AI analysis and risk levels</div>
+        </div>
+        <div class="glass-card" style="padding:20px;text-align:center;border-top:2px solid var(--accent-blue);">
+            <i class="bi bi-graph-up" style="font-size:28px;color:var(--accent-blue);display:block;margin-bottom:10px;"></i>
+            <div style="font-size:13px;font-weight:700;color:white;margin-bottom:6px;">Performance Metrics</div>
+            <div style="font-size:11px;color:var(--text-muted);">CPU, blocking sessions, wait types, DB size</div>
+        </div>
+        <div class="glass-card" style="padding:20px;text-align:center;border-top:2px solid var(--accent-orange);">
+            <i class="bi bi-robot" style="font-size:28px;color:var(--accent-orange);display:block;margin-bottom:10px;"></i>
+            <div style="font-size:13px;font-weight:700;color:white;margin-bottom:6px;">NLP Actions</div>
+            <div style="font-size:11px;color:var(--text-muted);">All AI assistant queries with HITL approval history</div>
         </div>
     </div>
 </div>
 
-<!-- GENERATED TEXT REPORTS -->
-<div class="card">
-    <div class="card-header bg-white">
-        <strong><i class="bi bi-file-earmark-text me-2"></i>AI Analysis Reports</strong>
+<!-- AI TEXT REPORTS -->
+<div class="glass-card" style="padding:22px;">
+    <div class="section-header">
+        <div class="section-title"><i class="bi bi-file-earmark-text"></i> AI Analysis Reports</div>
     </div>
-    <div class="card-body">
-        {% if reports and reports.reports %}
-        <div class="list-group">
-            {% for report in reports.reports %}
-            <div class="list-group-item list-group-item-action">
-                <div class="d-flex justify-content-between">
-                    <div>
-                        <i class="bi bi-file-text me-2 text-muted"></i>
-                        <strong>{{ report.filename if report.filename else report }}</strong>
-                    </div>
-                    <small class="text-muted">{{ report.modified if report.modified else '' }}</small>
-                </div>
+    {% if reports and reports.reports %}
+    <div style="display:flex;flex-direction:column;gap:8px;">
+        {% for report in reports.reports %}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:10px;transition:var(--transition);">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <i class="bi bi-file-text" style="color:var(--accent-blue);font-size:16px;"></i>
+                <span style="font-size:13px;font-weight:600;color:white;">{{ report.filename if report.filename else report }}</span>
             </div>
-            {% endfor %}
+            <span style="font-size:11px;color:var(--text-muted);">{{ report.modified if report.modified else '' }}</span>
         </div>
-        {% else %}
-        <div class="text-center py-4 text-muted">
-            <i class="bi bi-inbox" style="font-size:2rem;"></i>
-            <p class="mt-2">No text reports generated yet. Run monitoring to generate reports.</p>
-        </div>
-        {% endif %}
+        {% endfor %}
     </div>
+    {% else %}
+    <div class="empty-state" style="padding:30px;">
+        <i class="bi bi-inbox"></i>
+        <p>No text reports yet. Run monitoring to generate reports.</p>
+    </div>
+    {% endif %}
 </div>
-
-<div id="generateResult" class="mt-3" style="display:none;"></div>
 
 <script>
 async function generateExcel() {
-    const btn = event.target;
-    const origText = btn.innerHTML;
+    const btn = event.target.closest('button');
+    const origHtml = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Generating...';
+    btn.innerHTML = '<span style="display:inline-flex;gap:4px;align-items:center;"><span class="typing-dot" style="width:5px;height:5px;background:white;"></span><span class="typing-dot" style="width:5px;height:5px;background:white;"></span></span> Generating...';
 
     try {
         const r = await fetch('/api/reports/excel/generate', {method:'POST'});
@@ -165,24 +145,22 @@ async function generateExcel() {
         const result = document.getElementById('generateResult');
         result.style.display = 'block';
         if (d.success) {
-            result.innerHTML = `<div class="alert alert-success">
-                <i class="bi bi-check-circle me-2"></i>
-                Excel report generated: <strong>${d.filename}</strong>
-                <a href="/api/reports/excel/download/${d.filename}" class="btn btn-sm btn-success ms-2">
-                    <i class="bi bi-download me-1"></i>Download
-                </a>
+            result.innerHTML = `<div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:12px;padding:14px 18px;color:#34d399;display:flex;align-items:center;gap:12px;">
+                <i class="bi bi-check-circle-fill" style="font-size:20px;"></i>
+                <div>Excel report generated: <strong>${d.filename}</strong></div>
+                <a href="/api/reports/excel/download/${d.filename}" class="btn-glow btn-green" style="margin-left:auto;font-size:12px;"><i class="bi bi-download"></i> Download</a>
             </div>`;
             setTimeout(() => location.reload(), 2000);
         } else {
-            result.innerHTML = `<div class="alert alert-danger"><i class="bi bi-x-circle me-2"></i>${d.error}</div>`;
+            result.innerHTML = `<div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:12px;padding:14px 18px;color:#f87171;"><i class="bi bi-x-circle me-2"></i>${d.error}</div>`;
         }
     } catch(e) {
         const result = document.getElementById('generateResult');
         result.style.display = 'block';
-        result.innerHTML = `<div class="alert alert-danger">Error: ${e.message}</div>`;
+        result.innerHTML = `<div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:12px;padding:14px 18px;color:#f87171;">Error: ${e.message}</div>`;
     } finally {
         btn.disabled = false;
-        btn.innerHTML = origText;
+        btn.innerHTML = origHtml;
     }
 }
 </script>

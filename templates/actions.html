@@ -1,127 +1,97 @@
 {% extends "base.html" %}
 
 {% block content %}
-
-<div class="mb-4">
-
-    <h2 class="fw-bold">
-
-        Action Repository
-
-    </h2>
-
-    <p class="text-muted">
-
-        Agent Decisions • Governance • SQL Actions • Notifications
-
-    </p>
-
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-list-check" style="color:var(--accent-blue);margin-right:12px;"></i>Action <span>Repository</span></h1>
+        <p class="page-subtitle">Agent decisions &bull; Governance &bull; SQL actions &bull; Notifications</p>
+    </div>
+    <div class="page-actions">
+        <span class="badge-modern badge-blue">{{ actions.total_actions }} Total Actions</span>
+    </div>
 </div>
 
-<div class="card shadow-sm mb-4">
-
-    <div class="card-body">
-
-        <h5>
-
-            Total Actions
-
-        </h5>
-
-        <h1 class="fw-bold">
-
-            {{ actions.total_actions }}
-
-        </h1>
-
+<!-- TOTAL ACTIONS STAT -->
+<div class="grid-4" style="margin-bottom:24px;">
+    <div class="glass-card stat-card blue">
+        <div class="stat-icon"><i class="bi bi-lightning-charge"></i></div>
+        <div class="stat-label">Total Actions</div>
+        <div class="stat-value" data-count="{{ actions.total_actions }}">{{ actions.total_actions }}</div>
+        <div class="stat-trend">All agent executions</div>
     </div>
-
+    <div class="glass-card stat-card green">
+        <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+        <div class="stat-label">Successful</div>
+        <div class="stat-value">—</div>
+        <div class="stat-trend">Completed actions</div>
+    </div>
+    <div class="glass-card stat-card orange">
+        <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+        <div class="stat-label">Pending</div>
+        <div class="stat-value">—</div>
+        <div class="stat-trend">Awaiting execution</div>
+    </div>
+    <div class="glass-card stat-card cyan">
+        <div class="stat-icon"><i class="bi bi-robot"></i></div>
+        <div class="stat-label">AI Generated</div>
+        <div class="stat-value">—</div>
+        <div class="stat-trend">NLP assistant actions</div>
+    </div>
 </div>
 
-<div class="card shadow-sm">
-
-    <div class="card-header bg-white">
-
-        <strong>
-
-            Action History
-
-        </strong>
-
+<!-- ACTION HISTORY TABLE -->
+<div class="glass-card" style="overflow:hidden;">
+    <div style="padding:18px 22px;border-bottom:1px solid var(--glass-border);display:flex;align-items:center;gap:10px;">
+        <i class="bi bi-clock-history" style="color:var(--accent-blue);font-size:18px;"></i>
+        <span style="font-size:14px;font-weight:700;color:white;">Action History</span>
+        <span class="badge-modern badge-blue" style="margin-left:auto;">{{ actions.total_actions }}</span>
     </div>
-
-    <div class="card-body">
-
-        <div class="table-responsive">
-
-            <table class="table table-hover">
-
-                <thead class="table-dark">
-
-                    <tr>
-
-                        <th>Timestamp</th>
-
-                        <th>Action Type</th>
-
-                        <th>Component</th>
-
-                        <th>Status</th>
-
-                        <th>Details</th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    {% for action in actions.actions %}
-
-                    <tr>
-
-                        <td>
-
-                            {{ action.timestamp }}
-
-                        </td>
-
-                        <td>
-
-                            {{ action.action_type }}
-
-                        </td>
-
-                        <td>
-
-                            {{ action.component }}
-
-                        </td>
-
-                        <td>
-
-                            {{ action.status }}
-
-                        </td>
-
-                        <td>
-
-                            {{ action.details }}
-
-                        </td>
-
-                    </tr>
-
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
-
+    {% if actions.actions %}
+    <div style="overflow-x:auto;">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Action Type</th>
+                    <th>Component</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for action in actions.actions %}
+                <tr>
+                    <td style="font-size:12px;white-space:nowrap;font-family:'JetBrains Mono',monospace;">{{ action.timestamp }}</td>
+                    <td>
+                        <span class="badge-modern badge-blue">{{ action.action_type }}</span>
+                    </td>
+                    <td style="font-size:13px;">{{ action.component }}</td>
+                    <td>
+                        {% if action.status == 'SUCCESS' or action.status == 'COMPLETED' %}
+                        <span class="badge-modern badge-green"><i class="bi bi-check-circle"></i> {{ action.status }}</span>
+                        {% elif action.status == 'FAILED' or action.status == 'ERROR' %}
+                        <span class="badge-modern badge-red"><i class="bi bi-x-circle"></i> {{ action.status }}</span>
+                        {% elif action.status == 'PENDING' %}
+                        <span class="badge-modern badge-orange"><i class="bi bi-clock"></i> {{ action.status }}</span>
+                        {% else %}
+                        <span class="badge-modern badge-gray">{{ action.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size:12px;color:var(--text-muted);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ action.details }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-lightning"></i>
+        <p>No actions recorded yet. Use the NLP Assistant or run monitoring to generate actions.</p>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:12px;">
+            <a href="/nlp" class="btn-glow btn-blue"><i class="bi bi-robot"></i> NLP Assistant</a>
+            <a href="/monitoring" class="btn-glow btn-green"><i class="bi bi-activity"></i> Live Monitoring</a>
         </div>
-
     </div>
-
+    {% endif %}
 </div>
-
 {% endblock %}

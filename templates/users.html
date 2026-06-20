@@ -1,139 +1,148 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-header">
     <div>
-        <h2 class="fw-bold mb-1"><i class="bi bi-people me-2 text-primary"></i>User Management</h2>
-        <p class="text-muted mb-0">Role-Based Access Control &bull; JWT Authentication</p>
+        <h1 class="page-title"><i class="bi bi-people" style="color:var(--accent-blue);margin-right:12px;"></i>User <span>Management</span></h1>
+        <p class="page-subtitle">Role-Based Access Control &bull; JWT Authentication &bull; {{ users|length }} registered users</p>
     </div>
-    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createUserModal">
-        <i class="bi bi-person-plus me-1"></i>Add User
-    </button>
+    <div class="page-actions">
+        <button class="btn-glow btn-blue" data-bs-toggle="modal" data-bs-target="#createUserModal">
+            <i class="bi bi-person-plus"></i> Add User
+        </button>
+    </div>
 </div>
 
-<!-- ROLE PERMISSIONS TABLE -->
-<div class="card mb-4">
-    <div class="card-header bg-white">
-        <strong><i class="bi bi-shield-lock me-2"></i>Role Permissions Matrix</strong>
+<!-- PERMISSIONS MATRIX -->
+<div class="glass-card" style="margin-bottom:20px;overflow:hidden;">
+    <div style="padding:18px 22px;border-bottom:1px solid var(--glass-border);display:flex;align-items:center;gap:10px;">
+        <i class="bi bi-shield-lock" style="color:var(--accent-blue);font-size:18px;"></i>
+        <span style="font-size:14px;font-weight:700;color:white;">Role Permissions Matrix</span>
     </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-bordered mb-0">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Permission</th>
-                        <th class="text-center"><span class="badge bg-danger">Admin</span></th>
-                        <th class="text-center"><span class="badge bg-primary">DBA</span></th>
-                        <th class="text-center"><span class="badge bg-secondary">Viewer</span></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for perm, admin_val, dba_val, viewer_val in [
-                        ('Monitor Database', True, True, True),
-                        ('View Incidents', True, True, True),
-                        ('View Reports', True, True, True),
-                        ('Export CSV/Excel', True, True, True),
-                        ('NLP AI Assistant', True, True, True),
-                        ('Approve/Reject HITL', True, True, False),
-                        ('Execute SQL Actions', True, True, False),
-                        ('Run Monitoring Now', True, True, False),
-                        ('Manage Users', True, False, False),
-                        ('System Configuration', True, False, False),
-                    ] %}
-                    <tr>
-                        <td>{{ perm }}</td>
-                        <td class="text-center">{% if admin_val %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-x-circle-fill text-danger"></i>{% endif %}</td>
-                        <td class="text-center">{% if dba_val %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-x-circle-fill text-danger"></i>{% endif %}</td>
-                        <td class="text-center">{% if viewer_val %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-x-circle-fill text-danger"></i>{% endif %}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+    <div style="overflow-x:auto;">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>Permission</th>
+                    <th style="text-align:center;"><span class="badge-modern badge-red">Admin</span></th>
+                    <th style="text-align:center;"><span class="badge-modern badge-blue">DBA</span></th>
+                    <th style="text-align:center;"><span class="badge-modern badge-gray">Viewer</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for perm, admin_val, dba_val, viewer_val in [
+                    ('Monitor Database', True, True, True),
+                    ('View Incidents', True, True, True),
+                    ('View Reports', True, True, True),
+                    ('Export CSV / Excel', True, True, True),
+                    ('NLP AI Assistant', True, True, True),
+                    ('Approve / Reject HITL', True, True, False),
+                    ('Execute SQL Actions', True, True, False),
+                    ('Run Monitoring Now', True, True, False),
+                    ('Manage Users', True, False, False),
+                    ('System Configuration', True, False, False),
+                ] %}
+                <tr>
+                    <td style="font-weight:500;">{{ perm }}</td>
+                    <td style="text-align:center;">{% if admin_val %}<i class="bi bi-check-circle-fill" style="color:var(--accent-green);font-size:16px;"></i>{% else %}<i class="bi bi-x-circle-fill" style="color:rgba(239,68,68,0.5);font-size:16px;"></i>{% endif %}</td>
+                    <td style="text-align:center;">{% if dba_val %}<i class="bi bi-check-circle-fill" style="color:var(--accent-green);font-size:16px;"></i>{% else %}<i class="bi bi-x-circle-fill" style="color:rgba(239,68,68,0.5);font-size:16px;"></i>{% endif %}</td>
+                    <td style="text-align:center;">{% if viewer_val %}<i class="bi bi-check-circle-fill" style="color:var(--accent-green);font-size:16px;"></i>{% else %}<i class="bi bi-x-circle-fill" style="color:rgba(239,68,68,0.5);font-size:16px;"></i>{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 
 <!-- USERS TABLE -->
-<div class="card">
-    <div class="card-header bg-white">
-        <strong><i class="bi bi-person-badge me-2"></i>Registered Users ({{ users|length }})</strong>
+<div class="glass-card" style="overflow:hidden;">
+    <div style="padding:18px 22px;border-bottom:1px solid var(--glass-border);display:flex;align-items:center;gap:10px;">
+        <i class="bi bi-person-badge" style="color:var(--accent-blue);font-size:18px;"></i>
+        <span style="font-size:14px;font-weight:700;color:white;">Registered Users</span>
+        <span class="badge-modern badge-blue" style="margin-left:auto;">{{ users|length }}</span>
     </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
-                    <tr><th>Username</th><th>Full Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr>
-                </thead>
-                <tbody>
-                    {% for u in users %}
-                    <tr>
-                        <td><strong>{{ u.username }}</strong></td>
-                        <td>{{ u.full_name }}</td>
-                        <td class="text-muted small">{{ u.email }}</td>
-                        <td>
-                            {% if u.role == 'admin' %}<span class="badge bg-danger">Admin</span>
-                            {% elif u.role == 'dba' %}<span class="badge bg-primary">DBA</span>
-                            {% else %}<span class="badge bg-secondary">Viewer</span>{% endif %}
-                        </td>
-                        <td>
-                            {% if u.disabled %}<span class="badge bg-warning text-dark">Disabled</span>
-                            {% else %}<span class="badge bg-success">Active</span>{% endif %}
-                        </td>
-                        <td class="text-muted small">{{ u.created_at[:10] if u.created_at else 'N/A' }}</td>
-                        <td>
-                            <div class="dropdown">
-                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
-                                    Actions
-                                </button>
-                                <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" href="#" onclick="changeRole('{{ u.username }}', 'admin')">
-                                        <i class="bi bi-shield-fill me-1 text-danger"></i>Set Admin</a></li>
-                                    <li><a class="dropdown-item" href="#" onclick="changeRole('{{ u.username }}', 'dba')">
-                                        <i class="bi bi-database me-1 text-primary"></i>Set DBA</a></li>
-                                    <li><a class="dropdown-item" href="#" onclick="changeRole('{{ u.username }}', 'viewer')">
-                                        <i class="bi bi-eye me-1 text-secondary"></i>Set Viewer</a></li>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item text-danger" href="#" onclick="disableUser('{{ u.username }}')">
-                                        <i class="bi bi-person-x me-1"></i>Disable</a></li>
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+    <div style="overflow-x:auto;">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td style="font-weight:700;color:white;">{{ u.username }}</td>
+                    <td>{{ u.full_name }}</td>
+                    <td style="font-size:12px;color:var(--text-muted);">{{ u.email }}</td>
+                    <td>
+                        {% if u.role == 'admin' %}<span class="badge-modern badge-red">Admin</span>
+                        {% elif u.role == 'dba' %}<span class="badge-modern badge-blue">DBA</span>
+                        {% else %}<span class="badge-modern badge-gray">Viewer</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if u.disabled %}<span class="badge-modern badge-orange">Disabled</span>
+                        {% else %}<span class="badge-modern badge-green">Active</span>{% endif %}
+                    </td>
+                    <td style="font-size:12px;">{{ u.created_at[:10] if u.created_at else 'N/A' }}</td>
+                    <td>
+                        <div class="dropdown">
+                            <button class="btn-glow btn-glass" style="font-size:12px;padding:6px 14px;" data-bs-toggle="dropdown">
+                                Actions <i class="bi bi-chevron-down" style="font-size:10px;"></i>
+                            </button>
+                            <ul class="dropdown-menu" style="background:rgba(10,15,30,0.95);border:1px solid var(--glass-border);border-radius:12px;backdrop-filter:blur(20px);padding:6px;">
+                                <li><a class="dropdown-item" href="#" onclick="changeRole('{{ u.username }}', 'admin')" style="color:var(--text-secondary);font-size:13px;padding:8px 14px;border-radius:8px;">
+                                    <i class="bi bi-shield-fill me-2" style="color:var(--accent-red);"></i>Set Admin</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="changeRole('{{ u.username }}', 'dba')" style="color:var(--text-secondary);font-size:13px;padding:8px 14px;border-radius:8px;">
+                                    <i class="bi bi-database me-2" style="color:var(--accent-blue);"></i>Set DBA</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="changeRole('{{ u.username }}', 'viewer')" style="color:var(--text-secondary);font-size:13px;padding:8px 14px;border-radius:8px;">
+                                    <i class="bi bi-eye me-2" style="color:var(--text-muted);"></i>Set Viewer</a></li>
+                                <li><hr style="border-color:var(--glass-border);margin:4px 0;"></li>
+                                <li><a class="dropdown-item" href="#" onclick="disableUser('{{ u.username }}')" style="color:#f87171;font-size:13px;padding:8px 14px;border-radius:8px;">
+                                    <i class="bi bi-person-x me-2"></i>Disable</a></li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 
 <!-- CREATE USER MODAL -->
-<div class="modal fade" id="createUserModal" tabindex="-1">
+<div class="modal fade modal-glass" id="createUserModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>Create New User</h5>
+                <h5 class="modal-title"><i class="bi bi-person-plus me-2" style="color:var(--accent-blue);"></i>Create New User</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body">
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Username *</label>
-                    <input type="text" id="newUsername" class="form-control" placeholder="e.g. john.doe">
+            <div class="modal-body" style="display:flex;flex-direction:column;gap:16px;">
+                <div>
+                    <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:6px;display:block;">Username *</label>
+                    <input type="text" id="newUsername" class="modern-input" placeholder="e.g. john.doe">
                 </div>
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Full Name *</label>
-                    <input type="text" id="newFullName" class="form-control" placeholder="John Doe">
+                <div>
+                    <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:6px;display:block;">Full Name *</label>
+                    <input type="text" id="newFullName" class="modern-input" placeholder="John Doe">
                 </div>
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Email *</label>
-                    <input type="email" id="newEmail" class="form-control" placeholder="john@company.com">
+                <div>
+                    <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:6px;display:block;">Email *</label>
+                    <input type="email" id="newEmail" class="modern-input" placeholder="john@company.com">
                 </div>
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Password *</label>
-                    <input type="password" id="newPassword" class="form-control" placeholder="Minimum 6 characters">
+                <div>
+                    <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:6px;display:block;">Password *</label>
+                    <input type="password" id="newPassword" class="modern-input" placeholder="Minimum 6 characters">
                 </div>
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Role *</label>
-                    <select id="newRole" class="form-select">
+                <div>
+                    <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:6px;display:block;">Role *</label>
+                    <select id="newRole" class="modern-input modern-select">
                         <option value="viewer">Viewer (Read-only)</option>
                         <option value="dba">DBA (Monitoring + Approvals)</option>
                         <option value="admin">Admin (Full Access)</option>
@@ -141,9 +150,9 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" onclick="createUser()">
-                    <i class="bi bi-person-plus me-1"></i>Create User
+                <button type="button" class="btn-glow btn-glass" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn-glow btn-blue" onclick="createUser()">
+                    <i class="bi bi-person-plus"></i> Create User
                 </button>
             </div>
         </div>
@@ -159,31 +168,27 @@ async function createUser() {
         password: document.getElementById('newPassword').value,
         role: document.getElementById('newRole').value,
     };
-    if (!data.username || !data.password) { alert('Username and password required'); return; }
+    if (!data.username || !data.password) { showToast('Username and password required', 'warning'); return; }
     try {
-        const r = await fetch('/api/users/create', {
-            method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)
-        });
+        const r = await fetch('/api/users/create', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)});
         const d = await r.json();
-        if (d.success) { location.reload(); }
-        else { alert(d.detail || 'Error creating user'); }
-    } catch(e) { alert('Error: ' + e.message); }
+        if (d.success) { showToast('User created successfully!', 'success'); setTimeout(() => location.reload(), 800); }
+        else { showToast(d.detail || 'Error creating user', 'danger'); }
+    } catch(e) { showToast('Error: ' + e.message, 'danger'); }
 }
 
 async function changeRole(username, role) {
     if (!confirm(`Change ${username}'s role to ${role}?`)) return;
-    const r = await fetch(`/api/users/${username}/role`, {
-        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({role})
-    });
+    const r = await fetch(`/api/users/${username}/role`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({role})});
     const d = await r.json();
-    if (d.success) location.reload();
+    if (d.success) { showToast(`Role updated to ${role}`, 'success'); setTimeout(() => location.reload(), 600); }
 }
 
 async function disableUser(username) {
     if (!confirm(`Disable user ${username}?`)) return;
     const r = await fetch(`/api/users/${username}/disable`, {method:'POST'});
     const d = await r.json();
-    if (d.success) location.reload();
+    if (d.success) { showToast(`User ${username} disabled`, 'warning'); setTimeout(() => location.reload(), 600); }
 }
 </script>
 {% endblock %}

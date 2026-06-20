@@ -1,128 +1,123 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-header">
     <div>
-        <h2 class="fw-bold mb-1"><i class="bi bi-shield-check me-2 text-warning"></i>Governance &amp; Approvals</h2>
-        <p class="text-muted mb-0">Human-in-the-Loop approval workflow &bull; Risk-classified DBA operations</p>
+        <h1 class="page-title"><i class="bi bi-shield-check" style="color:var(--accent-orange);margin-right:12px;"></i>Governance <span>&amp; Approvals</span></h1>
+        <p class="page-subtitle">Human-in-the-Loop approval workflow &bull; Risk-classified DBA operations</p>
     </div>
-    <div>
-        <a href="/nlp" class="btn btn-warning text-dark">
-            <i class="bi bi-robot me-1"></i>NLP Assistant
-        </a>
+    <div class="page-actions">
+        <a href="/nlp" class="btn-glow btn-gold"><i class="bi bi-robot"></i> NLP Assistant</a>
     </div>
 </div>
 
-<!-- SEARCH & FILTER -->
-<div class="search-filter-bar mb-3">
-    <form method="GET" action="/approvals" class="row g-2 align-items-end">
-        <div class="col-md-6">
-            <label class="form-label small fw-semibold mb-1">Search</label>
-            <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-search"></i></span>
-                <input type="text" name="search" class="form-control" placeholder="Search by request ID, action type..." value="{{ search }}">
+<!-- FILTER BAR -->
+<div class="filter-bar">
+    <form method="GET" action="/approvals" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;width:100%;">
+        <div class="filter-group" style="flex:2;min-width:200px;">
+            <label>Search</label>
+            <div class="input-icon-wrap">
+                <i class="bi bi-search input-icon"></i>
+                <input type="text" name="search" class="modern-input" placeholder="Search by request ID, action type..." value="{{ search }}">
             </div>
         </div>
-        <div class="col-md-3">
-            <label class="form-label small fw-semibold mb-1">Status</label>
-            <select name="status_filter" class="form-select">
+        <div class="filter-group">
+            <label>Status</label>
+            <select name="status_filter" class="modern-input modern-select">
                 <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
                 <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>Pending</option>
                 <option value="APPROVED" {% if status_filter == 'APPROVED' %}selected{% endif %}>Approved</option>
                 <option value="REJECTED" {% if status_filter == 'REJECTED' %}selected{% endif %}>Rejected</option>
             </select>
         </div>
-        <div class="col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filter</button>
-            <a href="/approvals" class="btn btn-outline-secondary"><i class="bi bi-x me-1"></i>Clear</a>
+        <div style="display:flex;gap:8px;align-items:flex-end;">
+            <button type="submit" class="btn-glow btn-blue"><i class="bi bi-funnel"></i> Filter</button>
+            <a href="/approvals" class="btn-glow btn-glass"><i class="bi bi-x"></i> Clear</a>
         </div>
     </form>
 </div>
 
 {% if approvals %}
-<div class="row g-3">
+<div style="display:flex;flex-direction:column;gap:14px;">
     {% for approval in approvals %}
-    <div class="col-12">
-        <div class="card {% if approval.status == 'PENDING' %}border-warning{% elif approval.status == 'APPROVED' %}border-success{% else %}border-secondary{% endif %}">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center gap-2">
-                    {% if approval.status == 'PENDING' %}
-                    <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>PENDING</span>
-                    {% elif approval.status == 'APPROVED' %}
-                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>APPROVED</span>
+    {% set status = approval.status | default('PENDING') %}
+    <div class="glass-card" style="padding:0;overflow:hidden;">
+        <!-- Card top border by status -->
+        <div style="height:3px;background:{% if status == 'PENDING' %}var(--grad-gold){% elif status == 'APPROVED' %}var(--grad-green){% else %}var(--grad-red){% endif %};"></div>
+        <div style="padding:18px 22px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    {% if status == 'PENDING' %}
+                    <span class="badge-modern badge-orange"><i class="bi bi-clock"></i> PENDING</span>
+                    {% elif status == 'APPROVED' %}
+                    <span class="badge-modern badge-green"><i class="bi bi-check-circle"></i> APPROVED</span>
                     {% else %}
-                    <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>REJECTED</span>
+                    <span class="badge-modern badge-red"><i class="bi bi-x-circle"></i> REJECTED</span>
                     {% endif %}
                     {% set risk = approval.risk_level | default('N/A') %}
-                    {% if risk == 'CRITICAL' %}<span class="badge risk-critical">CRITICAL</span>
-                    {% elif risk == 'HIGH' %}<span class="badge risk-high">HIGH</span>
-                    {% elif risk == 'MEDIUM' %}<span class="badge risk-medium">MEDIUM</span>
-                    {% else %}<span class="badge risk-low">LOW</span>{% endif %}
-                    <code class="small text-muted">{{ approval.request_id | default('N/A') }}</code>
+                    {% if risk == 'CRITICAL' %}<span class="risk-critical">CRITICAL</span>
+                    {% elif risk == 'HIGH' %}<span class="risk-high">HIGH</span>
+                    {% elif risk == 'MEDIUM' %}<span class="risk-medium">MEDIUM</span>
+                    {% else %}<span class="risk-low">LOW</span>{% endif %}
+                    <code style="font-size:11px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;">{{ approval.request_id | default('N/A') }}</code>
                 </div>
-                <small class="text-muted">{{ approval.timestamp | default('') }}</small>
+                <span style="font-size:11px;color:var(--text-muted);">{{ approval.timestamp | default('') }}</span>
             </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <strong class="small text-muted d-block">Action Type</strong>
-                        <span>{{ approval.action_type | default(approval.action | default('N/A')) }}</span>
-                    </div>
-                    <div class="col-md-6">
-                        <strong class="small text-muted d-block">Requested By</strong>
-                        <span>{{ approval.requested_by | default('System') }}</span>
-                    </div>
-                    {% if approval.reason %}
-                    <div class="col-12">
-                        <strong class="small text-muted d-block">Reason</strong>
-                        <span class="small">{{ approval.reason }}</span>
-                    </div>
-                    {% endif %}
-                    {% if approval.status == 'PENDING' and permissions.can_approve %}
-                    <div class="col-12">
-                        <div class="alert alert-warning py-2 mb-2 small">
-                            <i class="bi bi-shield-exclamation me-1"></i>
-                            <strong>Human Review Required:</strong> This operation requires DBA approval before execution on Azure SQL Database.
-                        </div>
-                        <div class="d-flex gap-2">
-                            <a href="/approve/{{ approval.request_id }}" class="btn btn-success">
-                                <i class="bi bi-check-circle me-1"></i>Approve Execution
-                            </a>
-                            <a href="/reject/{{ approval.request_id }}" class="btn btn-danger">
-                                <i class="bi bi-x-circle me-1"></i>Reject
-                            </a>
-                        </div>
-                    </div>
-                    {% elif approval.status == 'PENDING' %}
-                    <div class="col-12">
-                        <span class="text-muted small"><i class="bi bi-lock me-1"></i>Awaiting DBA/Admin approval</span>
-                    </div>
-                    {% elif approval.status == 'APPROVED' %}
-                    <div class="col-12">
-                        <span class="text-success small"><i class="bi bi-person-check me-1"></i>
-                            Approved by {{ approval.approved_by | default('DBA') }}
-                            {% if approval.approved_timestamp %} at {{ approval.approved_timestamp[:16] }}{% endif %}
-                        </span>
-                    </div>
-                    {% else %}
-                    <div class="col-12">
-                        <span class="text-danger small"><i class="bi bi-person-x me-1"></i>
-                            Rejected by {{ approval.rejected_by | default('DBA') }}
-                            {% if approval.rejection_reason %} &bull; {{ approval.rejection_reason }}{% endif %}
-                        </span>
-                    </div>
-                    {% endif %}
+
+            <div class="grid-2" style="margin-bottom:14px;gap:12px;">
+                <div>
+                    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:4px;">Action Type</div>
+                    <div style="font-size:14px;color:white;font-weight:600;">{{ approval.action_type | default(approval.action | default('N/A')) }}</div>
+                </div>
+                <div>
+                    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:4px;">Requested By</div>
+                    <div style="font-size:14px;color:white;font-weight:600;">{{ approval.requested_by | default('System') }}</div>
                 </div>
             </div>
+
+            {% if approval.reason %}
+            <div style="margin-bottom:14px;">
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:4px;">Reason</div>
+                <div style="font-size:13px;color:var(--text-secondary);">{{ approval.reason }}</div>
+            </div>
+            {% endif %}
+
+            {% if status == 'PENDING' and permissions.can_approve %}
+            <div class="hitl-banner high" style="margin-bottom:14px;">
+                <i class="bi bi-shield-exclamation" style="color:var(--accent-orange);font-size:18px;flex-shrink:0;"></i>
+                <div>
+                    <strong style="color:white;font-size:13px;">Human Review Required</strong>
+                    <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">This operation requires DBA approval before execution on Azure SQL Database.</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <a href="/approve/{{ approval.request_id }}" class="btn-glow btn-green"><i class="bi bi-check-circle"></i> Approve Execution</a>
+                <a href="/reject/{{ approval.request_id }}" class="btn-glow btn-red"><i class="bi bi-x-circle"></i> Reject</a>
+            </div>
+            {% elif status == 'PENDING' %}
+            <p style="font-size:12px;color:var(--text-muted);"><i class="bi bi-lock me-1"></i>Awaiting DBA/Admin approval</p>
+            {% elif status == 'APPROVED' %}
+            <p style="font-size:12px;color:var(--accent-green);">
+                <i class="bi bi-person-check me-1"></i>Approved by {{ approval.approved_by | default('DBA') }}
+                {% if approval.approved_timestamp %} at {{ approval.approved_timestamp[:16] }}{% endif %}
+            </p>
+            {% else %}
+            <p style="font-size:12px;color:var(--accent-red);">
+                <i class="bi bi-person-x me-1"></i>Rejected by {{ approval.rejected_by | default('DBA') }}
+                {% if approval.rejection_reason %} &bull; {{ approval.rejection_reason }}{% endif %}
+            </p>
+            {% endif %}
         </div>
     </div>
     {% endfor %}
 </div>
 {% else %}
-<div class="card"><div class="card-body text-center py-5">
-    <i class="bi bi-shield-check text-muted" style="font-size:3rem;"></i>
-    <p class="text-muted mt-2">No approval requests found.</p>
-    <a href="/nlp" class="btn btn-warning text-dark">Use NLP Assistant to create requests</a>
-</div></div>
+<div class="glass-card">
+    <div class="empty-state">
+        <i class="bi bi-shield-check"></i>
+        <p>No approval requests found.</p>
+        <a href="/nlp" class="btn-glow btn-gold" style="margin-top:12px;"><i class="bi bi-robot"></i> Use NLP Assistant to create requests</a>
+    </div>
+</div>
 {% endif %}
 {% endblock %}

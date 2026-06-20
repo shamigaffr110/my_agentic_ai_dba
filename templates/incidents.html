@@ -1,42 +1,38 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-header">
     <div>
-        <h2 class="fw-bold mb-1"><i class="bi bi-exclamation-triangle me-2 text-danger"></i>Incident Repository</h2>
-        <p class="text-muted mb-0">AI-analyzed database incidents &bull; {{ total }} total records</p>
+        <h1 class="page-title"><i class="bi bi-exclamation-triangle" style="color:var(--accent-red);margin-right:12px;"></i>Incident <span>Repository</span></h1>
+        <p class="page-subtitle">AI-analyzed database incidents &bull; {{ total }} total records</p>
     </div>
-    <div class="d-flex gap-2">
-        <a href="/api/reports/incidents/csv" class="btn btn-outline-success btn-sm">
-            <i class="bi bi-filetype-csv me-1"></i>Export CSV
-        </a>
-        <a href="/monitoring" class="btn btn-primary btn-sm">
-            <i class="bi bi-activity me-1"></i>Live Monitor
-        </a>
+    <div class="page-actions">
+        <a href="/api/reports/incidents/csv" class="btn-glow btn-green"><i class="bi bi-filetype-csv"></i> Export CSV</a>
+        <a href="/monitoring" class="btn-glow btn-blue"><i class="bi bi-activity"></i> Live Monitor</a>
     </div>
 </div>
 
-<!-- SEARCH & FILTER -->
-<div class="search-filter-bar mb-3">
-    <form method="GET" action="/incidents" class="row g-2 align-items-end">
-        <div class="col-md-5">
-            <label class="form-label small fw-semibold mb-1">Search</label>
-            <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-search"></i></span>
-                <input type="text" name="search" class="form-control" placeholder="Search incidents..." value="{{ search }}">
+<!-- FILTER BAR -->
+<div class="filter-bar">
+    <form method="GET" action="/incidents" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;width:100%;">
+        <div class="filter-group" style="flex:2;min-width:200px;">
+            <label>Search</label>
+            <div class="input-icon-wrap">
+                <i class="bi bi-search input-icon"></i>
+                <input type="text" name="search" class="modern-input" placeholder="Search incidents..." value="{{ search }}">
             </div>
         </div>
-        <div class="col-md-2">
-            <label class="form-label small fw-semibold mb-1">Status</label>
-            <select name="status_filter" class="form-select">
+        <div class="filter-group">
+            <label>Status</label>
+            <select name="status_filter" class="modern-input modern-select">
                 <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
                 <option value="HEALTHY" {% if status_filter == 'HEALTHY' %}selected{% endif %}>Healthy</option>
                 <option value="ATTENTION REQUIRED" {% if status_filter == 'ATTENTION REQUIRED' %}selected{% endif %}>Attention</option>
             </select>
         </div>
-        <div class="col-md-2">
-            <label class="form-label small fw-semibold mb-1">Risk</label>
-            <select name="risk_filter" class="form-select">
+        <div class="filter-group">
+            <label>Risk Level</label>
+            <select name="risk_filter" class="modern-input modern-select">
                 <option value="all" {% if risk_filter == 'all' %}selected{% endif %}>All Risk</option>
                 <option value="CRITICAL" {% if risk_filter == 'CRITICAL' %}selected{% endif %}>Critical</option>
                 <option value="HIGH" {% if risk_filter == 'HIGH' %}selected{% endif %}>High</option>
@@ -44,82 +40,93 @@
                 <option value="LOW" {% if risk_filter == 'LOW' %}selected{% endif %}>Low</option>
             </select>
         </div>
-        <div class="col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filter</button>
-            <a href="/incidents" class="btn btn-outline-secondary"><i class="bi bi-x me-1"></i>Clear</a>
+        <div style="display:flex;gap:8px;align-items:flex-end;">
+            <button type="submit" class="btn-glow btn-blue"><i class="bi bi-funnel"></i> Filter</button>
+            <a href="/incidents" class="btn-glow btn-glass"><i class="bi bi-x"></i> Clear</a>
         </div>
     </form>
 </div>
 
 {% if incidents %}
-<div class="card">
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-dark">
-                    <tr>
-                        <th>#</th><th>Timestamp</th><th>Status</th>
-                        <th>Risk</th><th>Type</th><th>Details</th><th>View</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for incident in incidents %}
-                    <tr {% if incident.status != 'HEALTHY' %}class="table-danger"{% endif %}>
-                        <td class="text-muted small">{{ (page-1)*25 + loop.index }}</td>
-                        <td class="small text-nowrap">{{ incident.timestamp[:16] if incident.timestamp else 'N/A' }}</td>
-                        <td>
-                            {% if incident.status == "HEALTHY" %}
-                            <span class="badge bg-success">Healthy</span>
-                            {% else %}
-                            <span class="badge bg-danger">Attention</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% set risk = incident.risk_level | default('N/A') %}
-                            {% if risk == 'CRITICAL' %}<span class="badge risk-critical">Critical</span>
-                            {% elif risk == 'HIGH' %}<span class="badge risk-high">High</span>
-                            {% elif risk == 'MEDIUM' %}<span class="badge risk-medium">Medium</span>
-                            {% elif risk == 'LOW' %}<span class="badge risk-low">Low</span>
-                            {% else %}<span class="badge bg-secondary">{{ risk }}</span>{% endif %}
-                        </td>
-                        <td class="small"><span class="badge bg-light text-dark">{{ incident.type | default('monitoring') }}</span></td>
-                        <td class="small" style="max-width:280px;">
-                            <span class="text-truncate d-block" style="max-width:260px;">
-                                {{ (incident.details | default(incident.incident | default('') | string))[:80] }}
-                            </span>
-                        </td>
-                        <td>
-                            <a href="/incidents/{{ (page-1)*25 + loop.index0 }}" class="btn btn-outline-primary btn-sm">
-                                <i class="bi bi-eye"></i>
-                            </a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+<div class="glass-card" style="overflow:hidden;">
+    <div style="overflow-x:auto;">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Timestamp</th>
+                    <th>Status</th>
+                    <th>Risk</th>
+                    <th>Type</th>
+                    <th>Details</th>
+                    <th>View</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for incident in incidents %}
+                <tr {% if incident.status != 'HEALTHY' %}class="row-danger"{% endif %}>
+                    <td style="color:var(--text-muted);font-size:12px;">{{ (page-1)*25 + loop.index }}</td>
+                    <td style="font-size:12px;white-space:nowrap;">{{ incident.timestamp[:16] if incident.timestamp else 'N/A' }}</td>
+                    <td>
+                        {% if incident.status == "HEALTHY" %}
+                        <span class="badge-modern badge-green"><i class="bi bi-check-circle"></i> Healthy</span>
+                        {% else %}
+                        <span class="badge-modern badge-red"><i class="bi bi-exclamation-triangle"></i> Attention</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% set risk = incident.risk_level | default('N/A') %}
+                        {% if risk == 'CRITICAL' %}<span class="risk-critical">Critical</span>
+                        {% elif risk == 'HIGH' %}<span class="risk-high">High</span>
+                        {% elif risk == 'MEDIUM' %}<span class="risk-medium">Medium</span>
+                        {% elif risk == 'LOW' %}<span class="risk-low">Low</span>
+                        {% else %}<span class="badge-modern badge-gray">{{ risk }}</span>{% endif %}
+                    </td>
+                    <td><span class="badge-modern badge-gray">{{ incident.type | default('monitoring') }}</span></td>
+                    <td style="max-width:280px;">
+                        <span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px;font-size:12px;">
+                            {{ (incident.details | default(incident.incident | default('') | string))[:80] }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="/incidents/{{ (page-1)*25 + loop.index0 }}" class="btn-glow btn-glass" style="padding:6px 12px;font-size:12px;">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
-<!-- PAGINATION -->
+
 {% if total_pages > 1 %}
-<nav class="mt-3"><ul class="pagination justify-content-center">
+<div class="pagination-modern">
     {% if page > 1 %}
-    <li class="page-item"><a class="page-link" href="?page={{ page-1 }}&search={{ search }}&status_filter={{ status_filter }}&risk_filter={{ risk_filter }}"><i class="bi bi-chevron-left"></i></a></li>
+    <a href="?page={{ page-1 }}&search={{ search }}&status_filter={{ status_filter }}&risk_filter={{ risk_filter }}"><i class="bi bi-chevron-left"></i></a>
     {% endif %}
     {% for p in range(1, total_pages+1) %}
     {% if p == page or (p >= page-2 and p <= page+2) %}
-    <li class="page-item {% if p == page %}active{% endif %}"><a class="page-link" href="?page={{ p }}&search={{ search }}&status_filter={{ status_filter }}&risk_filter={{ risk_filter }}">{{ p }}</a></li>
-    {% endif %}{% endfor %}
-    {% if page < total_pages %}
-    <li class="page-item"><a class="page-link" href="?page={{ page+1 }}&search={{ search }}&status_filter={{ status_filter }}&risk_filter={{ risk_filter }}"><i class="bi bi-chevron-right"></i></a></li>
+    {% if p == page %}
+    <span class="active">{{ p }}</span>
+    {% else %}
+    <a href="?page={{ p }}&search={{ search }}&status_filter={{ status_filter }}&risk_filter={{ risk_filter }}">{{ p }}</a>
     {% endif %}
-</ul></nav>
+    {% endif %}
+    {% endfor %}
+    {% if page < total_pages %}
+    <a href="?page={{ page+1 }}&search={{ search }}&status_filter={{ status_filter }}&risk_filter={{ risk_filter }}"><i class="bi bi-chevron-right"></i></a>
+    {% endif %}
+</div>
 {% endif %}
+
 {% else %}
-<div class="card"><div class="card-body text-center py-5">
-    <i class="bi bi-inbox text-muted" style="font-size:3rem;"></i>
-    <p class="text-muted mt-2">No incidents found.</p>
-    <a href="/incidents" class="btn btn-outline-primary">Clear Filters</a>
-</div></div>
+<div class="glass-card">
+    <div class="empty-state">
+        <i class="bi bi-inbox"></i>
+        <p>No incidents found.</p>
+        <a href="/incidents" class="btn-glow btn-blue" style="margin-top:12px;">Clear Filters</a>
+    </div>
+</div>
 {% endif %}
 {% endblock %}

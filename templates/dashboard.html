@@ -1,359 +1,239 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+<div class="page-header">
     <div>
-        <h2 class="fw-bold mb-1">
-            <i class="bi bi-speedometer2 me-2 text-primary"></i>AI DBA Operations Control Center
-        </h2>
-        <p class="text-muted mb-0">
-            Monitoring &bull; AI Analysis &bull; Governance &bull; Repository &bull; Agent Actions
-        </p>
+        <h1 class="page-title"><i class="bi bi-speedometer2" style="color:var(--accent-blue);margin-right:12px;"></i>AI DBA <span>Control Center</span></h1>
+        <p class="page-subtitle">Monitoring &bull; AI Analysis &bull; Governance &bull; Repository &bull; Agentic Actions</p>
     </div>
-    <div class="mt-2 mt-md-0 d-flex gap-2">
+    <div class="page-actions">
         {% if metrics.platform_health == "STABLE" %}
-        <span class="badge bg-success fs-6"><i class="bi bi-check-circle me-1"></i>Platform Stable</span>
+        <span class="badge-modern badge-green"><i class="bi bi-check-circle"></i> Platform Stable</span>
         {% else %}
-        <span class="badge bg-danger fs-6"><i class="bi bi-exclamation-triangle me-1"></i>Attention Required</span>
+        <span class="badge-modern badge-red"><i class="bi bi-exclamation-triangle"></i> Attention Required</span>
         {% endif %}
-        <button class="btn btn-outline-primary btn-sm" onclick="refreshMetrics()">
-            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+        <button class="btn-glow btn-glass" onclick="location.reload()">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
         </button>
     </div>
 </div>
 
-<!-- PLATFORM KPIs -->
-<div class="row g-3">
-    <div class="col-xl-3 col-md-6">
-        <div class="card stat-card {% if metrics.platform_health == 'STABLE' %}green{% else %}red{% endif %}">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="text-muted small mb-1">Platform Health</div>
-                        {% if metrics.platform_health == "STABLE" %}
-                        <h4 class="text-success fw-bold mb-0">STABLE</h4>
-                        {% else %}
-                        <h4 class="text-danger fw-bold mb-0">ATTENTION</h4>
-                        {% endif %}
-                    </div>
-                    <i class="bi bi-heart-pulse fs-2 text-muted"></i>
-                </div>
+<!-- KPI ROW 1 -->
+<div class="grid-4" style="margin-bottom:18px;">
+    <div class="glass-card stat-card {% if metrics.platform_health == 'STABLE' %}green{% else %}red{% endif %}">
+        <div class="stat-icon">
+            <i class="bi bi-heart-pulse"></i>
+        </div>
+        <div class="stat-label">Platform Health</div>
+        <div class="stat-value" style="font-size:22px;margin-top:4px;">
+            {% if metrics.platform_health == "STABLE" %}
+            <span style="color:var(--accent-green);">STABLE</span>
+            {% else %}
+            <span style="color:var(--accent-red);">ATTENTION</span>
+            {% endif %}
+        </div>
+        <div class="stat-trend"><i class="bi bi-activity me-1"></i>Live monitoring active</div>
+    </div>
+
+    <div class="glass-card stat-card blue">
+        <div class="stat-icon"><i class="bi bi-collection"></i></div>
+        <div class="stat-label">Total Incidents</div>
+        <div class="stat-value" data-count="{{ metrics.total_incidents }}">{{ metrics.total_incidents }}</div>
+        <div class="stat-trend"><i class="bi bi-clock me-1"></i>All time records</div>
+    </div>
+
+    <div class="glass-card stat-card green">
+        <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+        <div class="stat-label">Healthy</div>
+        <div class="stat-value" data-count="{{ metrics.healthy_incidents }}">{{ metrics.healthy_incidents }}</div>
+        <div class="stat-trend" style="color:var(--accent-green);">System operational</div>
+    </div>
+
+    <div class="glass-card stat-card red">
+        <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+        <div class="stat-label">Attention Required</div>
+        <div class="stat-value" data-count="{{ metrics.attention_required }}">{{ metrics.attention_required }}</div>
+        <div class="stat-trend">Needs DBA review</div>
+    </div>
+</div>
+
+<!-- KPI ROW 2 -->
+<div class="grid-4" style="margin-bottom:24px;">
+    <div class="glass-card stat-card cyan">
+        <div class="stat-icon"><i class="bi bi-lightning-charge"></i></div>
+        <div class="stat-label">Total Actions</div>
+        <div class="stat-value" data-count="{{ metrics.total_actions }}">{{ metrics.total_actions }}</div>
+        <div class="stat-trend">Agent executed</div>
+    </div>
+
+    <div class="glass-card stat-card orange">
+        <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+        <div class="stat-label">Pending Approvals</div>
+        <div class="stat-value" data-count="{{ metrics.pending_requests }}">{{ metrics.pending_requests }}</div>
+        <div class="stat-trend">Awaiting DBA decision</div>
+    </div>
+
+    <div class="glass-card stat-card green">
+        <div class="stat-icon"><i class="bi bi-shield-check"></i></div>
+        <div class="stat-label">Approved</div>
+        <div class="stat-value" data-count="{{ metrics.approved_requests }}">{{ metrics.approved_requests }}</div>
+        <div class="stat-trend" style="color:var(--accent-green);">HITL validated</div>
+    </div>
+
+    <div class="glass-card stat-card purple">
+        <div class="stat-icon"><i class="bi bi-file-earmark-bar-graph"></i></div>
+        <div class="stat-label">Reports Generated</div>
+        <div class="stat-value" data-count="{{ metrics.total_reports }}">{{ metrics.total_reports }}</div>
+        <div class="stat-trend">Monthly Excel files</div>
+    </div>
+</div>
+
+<!-- CHARTS -->
+<div class="grid-2-3" style="margin-bottom:24px;">
+    <div class="glass-card chart-card">
+        <div class="chart-header">
+            <div>
+                <div class="chart-title"><i class="bi bi-graph-up" style="color:var(--accent-blue);margin-right:8px;"></i>Incident Trend</div>
+                <div class="chart-sub">Last 7 Days</div>
+            </div>
+            <span class="badge-modern badge-blue">Live</span>
+        </div>
+        <canvas id="incidentTrendChart"></canvas>
+    </div>
+
+    <div class="glass-card chart-card">
+        <div class="chart-header">
+            <div>
+                <div class="chart-title"><i class="bi bi-pie-chart" style="color:var(--accent-green);margin-right:8px;"></i>Health Distribution</div>
+                <div class="chart-sub">Current state</div>
             </div>
         </div>
-    </div>
-    <div class="col-xl-3 col-md-6">
-        <div class="card stat-card blue">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="text-muted small mb-1">Total Incidents</div>
-                        <div class="stat-number text-primary">{{ metrics.total_incidents }}</div>
-                    </div>
-                    <i class="bi bi-collection fs-2 text-muted"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-xl-3 col-md-6">
-        <div class="card stat-card green">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="text-muted small mb-1">Healthy</div>
-                        <div class="stat-number text-success">{{ metrics.healthy_incidents }}</div>
-                    </div>
-                    <i class="bi bi-check-circle fs-2 text-muted"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-xl-3 col-md-6">
-        <div class="card stat-card red">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="text-muted small mb-1">Attention Required</div>
-                        <div class="stat-number text-danger">{{ metrics.attention_required }}</div>
-                    </div>
-                    <i class="bi bi-exclamation-triangle fs-2 text-muted"></i>
-                </div>
-            </div>
+        <div style="display:flex;align-items:center;justify-content:center;height:200px;">
+            <canvas id="healthDonut"></canvas>
         </div>
     </div>
 </div>
 
-<!-- OPERATIONS KPI ROW 2 -->
-<div class="row g-3 mt-1">
-    <div class="col-xl-3 col-md-6">
-        <div class="card stat-card cyan">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="text-muted small mb-1">Total Actions</div>
-                        <div class="stat-number text-info">{{ metrics.total_actions }}</div>
-                    </div>
-                    <i class="bi bi-lightning-charge fs-2 text-muted"></i>
-                </div>
+<!-- GOVERNANCE + QUICK ACTIONS -->
+<div class="grid-2" style="margin-bottom:24px;">
+    <div class="glass-card chart-card">
+        <div class="chart-header">
+            <div>
+                <div class="chart-title"><i class="bi bi-bar-chart" style="color:var(--accent-orange);margin-right:8px;"></i>Governance Overview</div>
+                <div class="chart-sub">HITL workflow status</div>
             </div>
         </div>
+        <canvas id="governanceChart"></canvas>
     </div>
-    <div class="col-xl-3 col-md-6">
-        <div class="card stat-card yellow">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="text-muted small mb-1">Pending Approvals</div>
-                        <div class="stat-number text-warning">{{ metrics.pending_requests }}</div>
-                    </div>
-                    <i class="bi bi-hourglass-split fs-2 text-muted"></i>
-                </div>
-            </div>
+
+    <div class="glass-card chart-card">
+        <div class="chart-header">
+            <div class="chart-title"><i class="bi bi-lightning" style="color:var(--accent-blue);margin-right:8px;"></i>Quick Actions</div>
         </div>
-    </div>
-    <div class="col-xl-3 col-md-6">
-        <div class="card stat-card green">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="text-muted small mb-1">Approved</div>
-                        <div class="stat-number text-success">{{ metrics.approved_requests }}</div>
-                    </div>
-                    <i class="bi bi-shield-check fs-2 text-muted"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-xl-3 col-md-6">
-        <div class="card stat-card blue">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="text-muted small mb-1">Reports Generated</div>
-                        <div class="stat-number">{{ metrics.total_reports }}</div>
-                    </div>
-                    <i class="bi bi-file-earmark-bar-graph fs-2 text-muted"></i>
-                </div>
-            </div>
+        <div class="grid-3" style="gap:12px;">
+            <a href="/monitoring" class="quick-action blue">
+                <i class="bi bi-activity" style="color:var(--accent-blue);"></i>
+                <div class="qa-label">Live Monitor</div>
+            </a>
+            <a href="/nlp" class="quick-action gold">
+                <i class="bi bi-robot" style="color:var(--accent-orange);"></i>
+                <div class="qa-label">NLP Assistant</div>
+            </a>
+            <a href="/incidents" class="quick-action red">
+                <i class="bi bi-exclamation-triangle" style="color:var(--accent-red);"></i>
+                <div class="qa-label">Incidents</div>
+            </a>
+            <a href="/reports" class="quick-action green">
+                <i class="bi bi-file-earmark-spreadsheet" style="color:var(--accent-green);"></i>
+                <div class="qa-label">Reports</div>
+            </a>
+            <a href="/approvals" class="quick-action purple">
+                <i class="bi bi-shield-check" style="color:#a78bfa;"></i>
+                <div class="qa-label">Governance</div>
+            </a>
+            <a href="/analytics" class="quick-action blue">
+                <i class="bi bi-graph-up" style="color:var(--accent-blue);"></i>
+                <div class="qa-label">Analytics</div>
+            </a>
         </div>
     </div>
 </div>
 
-<!-- CHARTS ROW -->
-<div class="row g-4 mt-1">
-    <!-- Incident Trend Chart -->
-    <div class="col-lg-8">
-        <div class="card">
-            <div class="card-header bg-white d-flex align-items-center">
-                <strong><i class="bi bi-graph-up me-2 text-primary"></i>Incident Trend (Last 7 Days)</strong>
-                <span class="ms-auto badge bg-light text-dark">Live</span>
-            </div>
-            <div class="card-body">
-                <canvas id="incidentTrendChart" height="100"></canvas>
-            </div>
+<!-- STATUS + REPORT -->
+<div class="grid-2">
+    <div class="glass-card" style="padding:22px;">
+        <div class="section-header">
+            <div class="section-title"><i class="bi bi-clock-history"></i>Latest Status</div>
         </div>
+        <table style="width:100%;border-collapse:collapse;">
+            {% for label, val in [('Latest Status', metrics.latest_status), ('Repository Records', metrics.repository_records), ('Platform Health', metrics.platform_health), ('Audit Events', metrics.total_audit_events)] %}
+            <tr style="border-bottom:1px solid var(--glass-border);">
+                <td style="padding:10px 0;font-size:12px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;width:140px;">{{ label }}</td>
+                <td style="padding:10px 0;font-size:14px;color:white;font-weight:600;">{{ val }}</td>
+            </tr>
+            {% endfor %}
+        </table>
     </div>
-    <!-- Health Distribution Donut -->
-    <div class="col-lg-4">
-        <div class="card">
-            <div class="card-header bg-white">
-                <strong><i class="bi bi-pie-chart me-2 text-success"></i>Health Distribution</strong>
-            </div>
-            <div class="card-body d-flex align-items-center justify-content-center">
-                <canvas id="healthDonut" style="max-height:200px;"></canvas>
-            </div>
-        </div>
-    </div>
-</div>
 
-<!-- GOVERNANCE SUMMARY + QUICK ACTIONS -->
-<div class="row g-4 mt-1">
-    <div class="col-lg-6">
-        <div class="card">
-            <div class="card-header bg-white d-flex align-items-center">
-                <strong><i class="bi bi-bar-chart me-2 text-warning"></i>Governance Overview</strong>
-            </div>
-            <div class="card-body">
-                <canvas id="governanceChart" height="120"></canvas>
-            </div>
+    <div class="glass-card" style="padding:22px;">
+        <div class="section-header">
+            <div class="section-title"><i class="bi bi-file-earmark-text"></i>Latest Report</div>
         </div>
-    </div>
-    <div class="col-lg-6">
-        <div class="card">
-            <div class="card-header bg-white">
-                <strong><i class="bi bi-lightning me-2 text-primary"></i>Quick Actions</strong>
-            </div>
-            <div class="card-body">
-                <div class="row g-2">
-                    <div class="col-6">
-                        <a href="/monitoring" class="btn btn-primary w-100 py-3">
-                            <i class="bi bi-activity d-block fs-4 mb-1"></i>Live Monitoring
-                        </a>
-                    </div>
-                    <div class="col-6">
-                        <a href="/nlp" class="btn btn-warning w-100 py-3 text-dark">
-                            <i class="bi bi-robot d-block fs-4 mb-1"></i>NLP Assistant
-                        </a>
-                    </div>
-                    <div class="col-6">
-                        <a href="/incidents" class="btn btn-danger w-100 py-3">
-                            <i class="bi bi-exclamation-triangle d-block fs-4 mb-1"></i>Incidents
-                        </a>
-                    </div>
-                    <div class="col-6">
-                        <a href="/reports" class="btn btn-success w-100 py-3">
-                            <i class="bi bi-file-earmark-spreadsheet d-block fs-4 mb-1"></i>Excel Reports
-                        </a>
-                    </div>
-                    <div class="col-6">
-                        <a href="/approvals" class="btn btn-outline-dark w-100 py-2">
-                            <i class="bi bi-shield-check me-1"></i>Governance
-                        </a>
-                    </div>
-                    <div class="col-6">
-                        <a href="/analytics" class="btn btn-outline-primary w-100 py-2">
-                            <i class="bi bi-graph-up me-1"></i>Analytics
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- LATEST INCIDENT & REPORT -->
-<div class="row mt-4">
-    <div class="col-lg-6">
-        <div class="card">
-            <div class="card-header bg-white">
-                <strong><i class="bi bi-clock-history me-2"></i>Latest Status</strong>
-            </div>
-            <div class="card-body">
-                <table class="table table-sm table-borderless mb-0">
-                    <tr><td class="text-muted">Status</td><td class="fw-bold">{{ metrics.latest_status }}</td></tr>
-                    <tr><td class="text-muted">Records</td><td class="fw-bold">{{ metrics.repository_records }}</td></tr>
-                    <tr><td class="text-muted">Health</td><td class="fw-bold">{{ metrics.platform_health }}</td></tr>
-                    <tr><td class="text-muted">Audit Events</td><td class="fw-bold">{{ metrics.total_audit_events }}</td></tr>
-                </table>
-            </div>
-        </div>
-    </div>
-    <div class="col-lg-6">
-        <div class="card">
-            <div class="card-header bg-white">
-                <strong><i class="bi bi-file-earmark-text me-2"></i>Latest Report</strong>
-            </div>
-            <div class="card-body">
-                <small class="text-muted">{{ metrics.latest_report }}</small>
-                <div class="mt-2">
-                    <a href="/reports" class="btn btn-sm btn-outline-success">
-                        <i class="bi bi-download me-1"></i>View Reports
-                    </a>
-                    <a href="/api/reports/incidents/csv" class="btn btn-sm btn-outline-secondary ms-1">
-                        <i class="bi bi-filetype-csv me-1"></i>Export CSV
-                    </a>
-                </div>
-            </div>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">{{ metrics.latest_report }}</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="/reports" class="btn-glow btn-green"><i class="bi bi-download"></i> View Reports</a>
+            <a href="/api/reports/incidents/csv" class="btn-glow btn-glass"><i class="bi bi-filetype-csv"></i> Export CSV</a>
         </div>
     </div>
 </div>
 
 <script>
-// Load live metrics and render charts
+Chart.defaults.color = '#94a3b8';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+
 async function loadCharts() {
     try {
         const resp = await fetch('/api/metrics/live');
         const data = await resp.json();
         const chart = data.chart || {};
 
-        // Incident Trend Chart
-        const ctx1 = document.getElementById('incidentTrendChart').getContext('2d');
-        new Chart(ctx1, {
+        // Incident Trend
+        new Chart(document.getElementById('incidentTrendChart'), {
             type: 'bar',
             data: {
                 labels: chart.labels || [],
                 datasets: [
-                    {
-                        label: 'Healthy',
-                        data: chart.healthy || [],
-                        backgroundColor: 'rgba(25, 135, 84, 0.7)',
-                        borderColor: '#198754',
-                        borderWidth: 1,
-                        borderRadius: 4,
-                    },
-                    {
-                        label: 'Attention Required',
-                        data: chart.attention || [],
-                        backgroundColor: 'rgba(220, 53, 69, 0.7)',
-                        borderColor: '#dc3545',
-                        borderWidth: 1,
-                        borderRadius: 4,
-                    }
+                    { label: 'Healthy', data: chart.healthy || [], backgroundColor: 'rgba(16,185,129,0.6)', borderColor: '#10b981', borderWidth: 1, borderRadius: 6 },
+                    { label: 'Attention', data: chart.attention || [], backgroundColor: 'rgba(239,68,68,0.6)', borderColor: '#ef4444', borderWidth: 1, borderRadius: 6 }
                 ]
             },
-            options: {
-                responsive: true,
-                plugins: { legend: { position: 'top' } },
-                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
-            }
+            options: { responsive: true, plugins: { legend: { position: 'top', labels: { color: '#94a3b8', font: { size: 11 } } } }, scales: { x: { grid: { color: 'rgba(255,255,255,0.04)' } }, y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { stepSize: 1 } } } }
         });
 
         // Health Donut
-        const ctx2 = document.getElementById('healthDonut').getContext('2d');
         const healthy = {{ metrics.healthy_incidents }};
         const attention = {{ metrics.attention_required }};
-        new Chart(ctx2, {
+        new Chart(document.getElementById('healthDonut'), {
             type: 'doughnut',
             data: {
-                labels: ['Healthy', 'Attention Required'],
-                datasets: [{
-                    data: [healthy || 1, attention || 0],
-                    backgroundColor: ['#198754', '#dc3545'],
-                    borderWidth: 2,
-                    borderColor: '#fff',
-                }]
+                labels: ['Healthy', 'Attention'],
+                datasets: [{ data: [healthy || 1, attention || 0], backgroundColor: ['rgba(16,185,129,0.8)', 'rgba(239,68,68,0.8)'], borderColor: ['#10b981', '#ef4444'], borderWidth: 2 }]
             },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: { position: 'bottom', labels: { font: { size: 12 } } }
-                }
-            }
+            options: { cutout: '65%', responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 }, padding: 16 } } } }
         });
 
-        // Governance Bar Chart
-        const ctx3 = document.getElementById('governanceChart').getContext('2d');
-        new Chart(ctx3, {
+        // Governance
+        new Chart(document.getElementById('governanceChart'), {
             type: 'bar',
             data: {
                 labels: ['Total', 'Pending', 'Approved', 'Rejected'],
-                datasets: [{
-                    label: 'Governance Requests',
-                    data: [
-                        {{ metrics.total_requests }},
-                        {{ metrics.pending_requests }},
-                        {{ metrics.approved_requests }},
-                        {{ metrics.rejected_requests }}
-                    ],
-                    backgroundColor: ['#0d6efd', '#ffc107', '#198754', '#dc3545'],
-                    borderRadius: 6,
-                }]
+                datasets: [{ data: [{{ metrics.total_requests }}, {{ metrics.pending_requests }}, {{ metrics.approved_requests }}, {{ metrics.rejected_requests }}], backgroundColor: ['rgba(0,212,255,0.7)', 'rgba(245,158,11,0.7)', 'rgba(16,185,129,0.7)', 'rgba(239,68,68,0.7)'], borderRadius: 8 }]
             },
-            options: {
-                responsive: true,
-                plugins: { legend: { display: false } },
-                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
-            }
+            options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(255,255,255,0.04)' } }, y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { stepSize: 1 } } } }
         });
 
-    } catch(e) {
-        console.warn('Could not load live metrics:', e);
-    }
+    } catch(e) { console.warn('Charts failed:', e); }
 }
-
-function refreshMetrics() {
-    location.reload();
-}
-
 loadCharts();
 </script>
 {% endblock %}
